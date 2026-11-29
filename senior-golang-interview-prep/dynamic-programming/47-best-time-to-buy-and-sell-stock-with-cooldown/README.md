@@ -1,6 +1,6 @@
 # Q47. 309. Best Time to Buy and Sell Stock with Cooldown
 
-[DP index](../README.md) · [Pattern guide](../topics/07-stock-states.md) · [Revision notes](../NOTES.md) · [Previous exercise](../46-best-time-to-buy-and-sell-stock-ii/README.md) · [Next exercise](../48-best-time-to-buy-and-sell-stock-with-transaction-fee/README.md)
+[DP index](../README.md) · [Open worked solution](solution/README.md) · [Pattern guide](../topics/07-stock-states.md) · [Revision notes](../NOTES.md) · [Previous exercise](../46-best-time-to-buy-and-sell-stock-ii/README.md) · [Next exercise](../48-best-time-to-buy-and-sell-stock-with-transaction-fee/README.md)
 
 **Difficulty:** Medium · **First phase:** 7 · **Pattern:** Stock state machine
 
@@ -56,4 +56,4 @@ O(n) time, O(1) auxiliary space. This is a target for the named approach, not ev
 
 ## Local practice
 
-Use the [per-problem workflow](../PRACTICE-GUIDE.md#local-go-workflow) to create your own solution module. Record attempts with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template). This exercise supplies a task and hints; it does not contain a completed Go solution.
+After your attempt, open the [worked solution and dry run](solution/README.md), [runnable Go variants](solution/main.go), and [tests](solution/main_test.go). Follow the [local Go workflow](../PRACTICE-GUIDE.md#local-go-workflow) to run the reference or create a separate attempt. Record your own results with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template).

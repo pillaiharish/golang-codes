@@ -19,14 +19,14 @@ A substring is contiguous; a subsequence may skip positions. Palindrome substrin
 
 ## Exercise index
 
-| Exercise | Problem | Difficulty |
-| --- | --- | --- |
-| Q32 | [300. Longest Increasing Subsequence](../32-longest-increasing-subsequence/README.md) | Medium |
-| Q33 | [673. Number of Longest Increasing Subsequence](../33-number-of-longest-increasing-subsequence/README.md) | Medium |
-| Q34 | [1143. Longest Common Subsequence](../34-longest-common-subsequence/README.md) | Medium |
-| Q35 | [583. Delete Operation for Two Strings](../35-delete-operation-for-two-strings/README.md) | Medium |
-| Q36 | [712. Minimum ASCII Delete Sum for Two Strings](../36-minimum-ascii-delete-sum-for-two-strings/README.md) | Medium |
-| Q37 | [1035. Uncrossed Lines](../37-uncrossed-lines/README.md) | Medium |
-| Q38 | [5. Longest Palindromic Substring](../38-longest-palindromic-substring/README.md) | Medium |
-| Q39 | [647. Palindromic Substrings](../39-palindromic-substrings/README.md) | Medium |
-| Q40 | [516. Longest Palindromic Subsequence](../40-longest-palindromic-subsequence/README.md) | Medium |
+| Exercise | Problem | Difficulty | Worked solution |
+| --- | --- | --- | --- |
+| Q32 | [300. Longest Increasing Subsequence](../32-longest-increasing-subsequence/README.md) | Medium | [Explanation](../32-longest-increasing-subsequence/solution/README.md) · [Code](../32-longest-increasing-subsequence/solution/main.go) |
+| Q33 | [673. Number of Longest Increasing Subsequence](../33-number-of-longest-increasing-subsequence/README.md) | Medium | [Explanation](../33-number-of-longest-increasing-subsequence/solution/README.md) · [Code](../33-number-of-longest-increasing-subsequence/solution/main.go) |
+| Q34 | [1143. Longest Common Subsequence](../34-longest-common-subsequence/README.md) | Medium | [Explanation](../34-longest-common-subsequence/solution/README.md) · [Code](../34-longest-common-subsequence/solution/main.go) |
+| Q35 | [583. Delete Operation for Two Strings](../35-delete-operation-for-two-strings/README.md) | Medium | [Explanation](../35-delete-operation-for-two-strings/solution/README.md) · [Code](../35-delete-operation-for-two-strings/solution/main.go) |
+| Q36 | [712. Minimum ASCII Delete Sum for Two Strings](../36-minimum-ascii-delete-sum-for-two-strings/README.md) | Medium | [Explanation](../36-minimum-ascii-delete-sum-for-two-strings/solution/README.md) · [Code](../36-minimum-ascii-delete-sum-for-two-strings/solution/main.go) |
+| Q37 | [1035. Uncrossed Lines](../37-uncrossed-lines/README.md) | Medium | [Explanation](../37-uncrossed-lines/solution/README.md) · [Code](../37-uncrossed-lines/solution/main.go) |
+| Q38 | [5. Longest Palindromic Substring](../38-longest-palindromic-substring/README.md) | Medium | [Explanation](../38-longest-palindromic-substring/solution/README.md) · [Code](../38-longest-palindromic-substring/solution/main.go) |
+| Q39 | [647. Palindromic Substrings](../39-palindromic-substrings/README.md) | Medium | [Explanation](../39-palindromic-substrings/solution/README.md) · [Code](../39-palindromic-substrings/solution/main.go) |
+| Q40 | [516. Longest Palindromic Subsequence](../40-longest-palindromic-subsequence/README.md) | Medium | [Explanation](../40-longest-palindromic-subsequence/solution/README.md) · [Code](../40-longest-palindromic-subsequence/solution/main.go) |

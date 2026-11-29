@@ -1,6 +1,6 @@
 # Q25. 518. Coin Change II
 
-[DP index](../README.md) · [Pattern guide](../topics/04-knapsack.md) · [Revision notes](../NOTES.md) · [Previous exercise](../24-coin-change/README.md) · [Next exercise](../26-partition-equal-subset-sum/README.md)
+[DP index](../README.md) · [Open worked solution](solution/README.md) · [Pattern guide](../topics/04-knapsack.md) · [Revision notes](../NOTES.md) · [Previous exercise](../24-coin-change/README.md) · [Next exercise](../26-partition-equal-subset-sum/README.md)
 
 **Difficulty:** Medium · **First phase:** 4 · **Pattern:** Unordered unbounded counting
 
@@ -56,4 +56,4 @@ O(k*A) time, O(A) space. This is a target for the named approach, not evidence t
 
 ## Local practice
 
-Use the [per-problem workflow](../PRACTICE-GUIDE.md#local-go-workflow) to create your own solution module. Record attempts with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template). This exercise supplies a task and hints; it does not contain a completed Go solution.
+After your attempt, open the [worked solution and dry run](solution/README.md), [runnable Go variants](solution/main.go), and [tests](solution/main_test.go). Follow the [local Go workflow](../PRACTICE-GUIDE.md#local-go-workflow) to run the reference or create a separate attempt. Record your own results with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template).

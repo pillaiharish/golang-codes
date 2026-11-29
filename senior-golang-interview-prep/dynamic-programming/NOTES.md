@@ -2,7 +2,7 @@
 
 [DP index](README.md) · [Practice template](PRACTICE-GUIDE.md#problem-note-template) · [Senior revision log](../REVISION-LOG.md)
 
-All exercises start **Not started**. Change status only after an actual attempt. In method columns, use a date or a short result; use N/A with a reason when a method is inappropriate. A read-through does not count as a cold solve.
+Reference explanations, code and tests are available in the [solution index](SOLUTIONS.md). All exercises start **Not started**. Change status only after an actual attempt. In method columns, use a date or a short result; use N/A with a reason when a method is inappropriate. A read-through does not count as a cold solve.
 
 | Q | Problem | Status | Recursion | Memoization | Tabulation | Space optimization | Cold recall / next review |
 | --- | --- | --- | --- | --- | --- | --- | --- |

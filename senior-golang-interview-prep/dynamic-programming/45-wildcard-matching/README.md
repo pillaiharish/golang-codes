@@ -1,6 +1,6 @@
 # Q45. 44. Wildcard Matching
 
-[DP index](../README.md) · [Pattern guide](../topics/06-advanced-strings.md) · [Revision notes](../NOTES.md) · [Previous exercise](../44-regular-expression-matching/README.md) · [Next exercise](../46-best-time-to-buy-and-sell-stock-ii/README.md)
+[DP index](../README.md) · [Open worked solution](solution/README.md) · [Pattern guide](../topics/06-advanced-strings.md) · [Revision notes](../NOTES.md) · [Previous exercise](../44-regular-expression-matching/README.md) · [Next exercise](../46-best-time-to-buy-and-sell-stock-ii/README.md)
 
 **Difficulty:** Hard · **First phase:** 6 · **Pattern:** Wildcard prefix matching
 
@@ -56,4 +56,4 @@ O(m*n) DP time, O(n) rolling-row space for pattern length n. This is a target fo
 
 ## Local practice
 
-Use the [per-problem workflow](../PRACTICE-GUIDE.md#local-go-workflow) to create your own solution module. Record attempts with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template). This exercise supplies a task and hints; it does not contain a completed Go solution.
+After your attempt, open the [worked solution and dry run](solution/README.md), [runnable Go variants](solution/main.go), and [tests](solution/main_test.go). Follow the [local Go workflow](../PRACTICE-GUIDE.md#local-go-workflow) to run the reference or create a separate attempt. Record your own results with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template).

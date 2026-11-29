@@ -19,13 +19,13 @@ Maximum Subarray uses a different invariant: the best nonempty subarray **ending
 
 ## Exercise index
 
-| Exercise | Problem | Difficulty |
-| --- | --- | --- |
-| Q10 | [198. House Robber](../10-house-robber/README.md) | Medium |
-| Q11 | [213. House Robber II](../11-house-robber-ii/README.md) | Medium |
-| Q12 | [91. Decode Ways](../12-decode-ways/README.md) | Medium |
-| Q13 | [53. Maximum Subarray](../13-maximum-subarray/README.md) | Medium |
-| Q14 | [152. Maximum Product Subarray](../14-maximum-product-subarray/README.md) | Medium |
-| Q15 | [740. Delete and Earn](../15-delete-and-earn/README.md) | Medium |
-| Q16 | [343. Integer Break](../16-integer-break/README.md) | Medium |
-| Q17 | [279. Perfect Squares](../17-perfect-squares/README.md) | Medium |
+| Exercise | Problem | Difficulty | Worked solution |
+| --- | --- | --- | --- |
+| Q10 | [198. House Robber](../10-house-robber/README.md) | Medium | [Explanation](../10-house-robber/solution/README.md) · [Code](../10-house-robber/solution/main.go) |
+| Q11 | [213. House Robber II](../11-house-robber-ii/README.md) | Medium | [Explanation](../11-house-robber-ii/solution/README.md) · [Code](../11-house-robber-ii/solution/main.go) |
+| Q12 | [91. Decode Ways](../12-decode-ways/README.md) | Medium | [Explanation](../12-decode-ways/solution/README.md) · [Code](../12-decode-ways/solution/main.go) |
+| Q13 | [53. Maximum Subarray](../13-maximum-subarray/README.md) | Medium | [Explanation](../13-maximum-subarray/solution/README.md) · [Code](../13-maximum-subarray/solution/main.go) |
+| Q14 | [152. Maximum Product Subarray](../14-maximum-product-subarray/README.md) | Medium | [Explanation](../14-maximum-product-subarray/solution/README.md) · [Code](../14-maximum-product-subarray/solution/main.go) |
+| Q15 | [740. Delete and Earn](../15-delete-and-earn/README.md) | Medium | [Explanation](../15-delete-and-earn/solution/README.md) · [Code](../15-delete-and-earn/solution/main.go) |
+| Q16 | [343. Integer Break](../16-integer-break/README.md) | Medium | [Explanation](../16-integer-break/solution/README.md) · [Code](../16-integer-break/solution/main.go) |
+| Q17 | [279. Perfect Squares](../17-perfect-squares/README.md) | Medium | [Explanation](../17-perfect-squares/solution/README.md) · [Code](../17-perfect-squares/solution/main.go) |

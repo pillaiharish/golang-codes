@@ -1,6 +1,6 @@
 # DP pattern guides
 
-[DP index](../README.md) · [Study plan](../STUDY-PLAN.md)
+[DP index](../README.md) · [Worked solutions](../SOLUTIONS.md) · [Study plan](../STUDY-PLAN.md)
 
 Read each guide after trying its first exercise. Each explains state choices, recurring traps and a checkpoint; the numbered problem pages hold specific tasks and hints.
 

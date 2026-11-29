@@ -1,6 +1,6 @@
 # Q50. 188. Best Time to Buy and Sell Stock IV
 
-[DP index](../README.md) · [Pattern guide](../topics/07-stock-states.md) · [Revision notes](../NOTES.md) · [Previous exercise](../49-best-time-to-buy-and-sell-stock-iii/README.md) · [Next exercise](../51-longest-valid-parentheses/README.md)
+[DP index](../README.md) · [Open worked solution](solution/README.md) · [Pattern guide](../topics/07-stock-states.md) · [Revision notes](../NOTES.md) · [Previous exercise](../49-best-time-to-buy-and-sell-stock-iii/README.md) · [Next exercise](../51-longest-valid-parentheses/README.md)
 
 **Difficulty:** Hard · **First phase:** 7 · **Pattern:** K-transaction states
 
@@ -56,4 +56,4 @@ O(n*k) time, O(k) rolling-day space; unlimited shortcut O(n). This is a target f
 
 ## Local practice
 
-Use the [per-problem workflow](../PRACTICE-GUIDE.md#local-go-workflow) to create your own solution module. Record attempts with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template). This exercise supplies a task and hints; it does not contain a completed Go solution.
+After your attempt, open the [worked solution and dry run](solution/README.md), [runnable Go variants](solution/main.go), and [tests](solution/main_test.go). Follow the [local Go workflow](../PRACTICE-GUIDE.md#local-go-workflow) to run the reference or create a separate attempt. Record your own results with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template).
