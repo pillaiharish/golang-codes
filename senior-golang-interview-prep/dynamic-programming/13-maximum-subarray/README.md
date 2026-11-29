@@ -1,0 +1,59 @@
+# Q13. 53. Maximum Subarray
+
+[DP index](../README.md) · [Pattern guide](../topics/02-one-dimensional.md) · [Revision notes](../NOTES.md) · [Previous exercise](../12-decode-ways/README.md) · [Next exercise](../14-maximum-product-subarray/README.md)
+
+**Difficulty:** Medium · **First phase:** 2 · **Pattern:** Best ending here
+
+[Official problem and constraints](https://leetcode.com/problems/maximum-subarray/)
+
+## Your task
+
+Find the maximum sum of a nonempty contiguous subarray. Read the official constraints before choosing numeric types or allocating the table.
+
+**Trace by hand:** nums=[-4,-2,-7] gives -2.
+
+## Practice progression
+
+1. Describe the recursive choices and termination conditions; draw a small call tree. Run brute force only on tiny inputs.
+2. Identify repeated states and memoize them with an explicit computed/uncomputed distinction.
+3. Define a table and fill it in dependency order, explaining every boundary.
+4. Reduce space where dependencies allow it. If rolling storage loses information needed for reconstruction, explain that trade-off.
+5. State time and auxiliary space for each version, counting the recursion stack and output separately.
+
+For a problem with a simpler direct, greedy, two-pointer or expansion solution, compare it after the DP exercise. Do not force four artificial implementations when a formulation does not benefit from them.
+
+## Questions before reading hints
+
+- Why does initializing the best answer to zero fail here?
+- What precisely does one state mean, and which choices can change the answer?
+- What is the smallest legal input? Which zero, duplicate, impossible, boundary or tie cases apply under this problem’s constraints?
+- Which old values would an in-place update overwrite too early?
+- Can you justify the recurrence by separating all possible final or first choices?
+
+## Acceptance checklist
+
+- [ ] Define the state, recurrence, base cases and evaluation order in plain language.
+- [ ] Implement the applicable versions in Go and compare their outputs on small inputs.
+- [ ] Check the diagnostic example and add boundary and adversarial cases.
+- [ ] Explain complexity, numeric bounds and any mutation of the input.
+- [ ] Re-solve without notes and record the actual result in [NOTES.md](../NOTES.md).
+
+## Hints after your attempt
+
+<details>
+<summary>Reveal the state and recurrence direction</summary>
+
+end[i]=max(nums[i], end[i-1]+nums[i]); initialize from nums[0] and keep the global best.
+
+</details>
+
+<details>
+<summary>Reveal the complexity target</summary>
+
+O(n) time, O(1) auxiliary space. This is a target for the named approach, not evidence that an implementation has been completed. Include language-operation costs when relevant.
+
+</details>
+
+## Local practice
+
+Use the [per-problem workflow](../PRACTICE-GUIDE.md#local-go-workflow) to create your own solution module. Record attempts with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template). This exercise supplies a task and hints; it does not contain a completed Go solution.

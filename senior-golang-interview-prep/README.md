@@ -47,6 +47,18 @@ The [error-handling progression](error-handling/README.md) adds 60 numbered exer
 - [Learning and validation commands](error-handling/STUDY-PLAN.md)
 - [Senior error-design assessment](error-handling/ASSESSMENT.md)
 
+## Dynamic programming learning-by-solving track
+
+The [dynamic programming track](dynamic-programming/README.md) adds 56 unique numbered exercises across eight phases, from recursion and 1D DP through grids, knapsack, sequences, strings, stock states and interval DP. Each question-first page has diagnostic cases, recall prompts, an acceptance checklist and expandable hints.
+
+- [Starter core set, full roadmap and problem index](dynamic-programming/README.md)
+- [Eight pattern guides](dynamic-programming/topics/README.md)
+- [Practice method and local Go workflow](dynamic-programming/PRACTICE-GUIDE.md)
+- [Go-specific DP tips](dynamic-programming/GO-DP-TIPS.md)
+- [Four-week study plan](dynamic-programming/STUDY-PLAN.md)
+- [Assessment and mock interviews](dynamic-programming/ASSESSMENT.md)
+- [Progress tracker and recall notes](dynamic-programming/NOTES.md)
+
 ## Doubts and focused clarifications
 
 The [doubts study plan and detailed index](doubts/README.md) answers seven foundational questions individually, with runnable examples and interview checkpoints. This supplements the numbered modules without renumbering them.
