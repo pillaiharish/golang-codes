@@ -25,11 +25,11 @@ Weighted job scheduling compares skipping a job with taking its profit plus the 
 
 | Exercise | Problem | Difficulty | Worked solution |
 | --- | --- | --- | --- |
-| Q51 | [32. Longest Valid Parentheses](../51-longest-valid-parentheses/README.md) | Hard | [Explanation](../51-longest-valid-parentheses/solution/README.md) · [Code](../51-longest-valid-parentheses/solution/main.go) |
-| Q52 | [132. Palindrome Partitioning II](../52-palindrome-partitioning-ii/README.md) | Hard | [Explanation](../52-palindrome-partitioning-ii/solution/README.md) · [Code](../52-palindrome-partitioning-ii/solution/main.go) |
-| Q53 | [329. Longest Increasing Path in a Matrix](../53-longest-increasing-path-in-a-matrix/README.md) | Hard | [Explanation](../53-longest-increasing-path-in-a-matrix/solution/README.md) · [Code](../53-longest-increasing-path-in-a-matrix/solution/main.go) |
-| Q54 | [354. Russian Doll Envelopes](../54-russian-doll-envelopes/README.md) | Hard | [Explanation](../54-russian-doll-envelopes/solution/README.md) · [Code](../54-russian-doll-envelopes/solution/main.go) |
-| Q55 | [312. Burst Balloons](../55-burst-balloons/README.md) | Hard | [Explanation](../55-burst-balloons/solution/README.md) · [Code](../55-burst-balloons/solution/main.go) |
-| Q56 | [1235. Maximum Profit in Job Scheduling](../56-maximum-profit-in-job-scheduling/README.md) | Hard | [Explanation](../56-maximum-profit-in-job-scheduling/solution/README.md) · [Code](../56-maximum-profit-in-job-scheduling/solution/main.go) |
-| Q23 | [174. Dungeon Game](../23-dungeon-game/README.md) | Hard | [Explanation](../23-dungeon-game/solution/README.md) · [Code](../23-dungeon-game/solution/main.go) |
-| Q42 | [115. Distinct Subsequences](../42-distinct-subsequences/README.md) | Hard | [Explanation](../42-distinct-subsequences/solution/README.md) · [Code](../42-distinct-subsequences/solution/main.go) |
+| Q51 | [32. Longest Valid Parentheses](../51-longest-valid-parentheses/README.md) | Hard | [Explanation](../51-longest-valid-parentheses/solution/README.md) · [Code](../51-longest-valid-parentheses/solution/01-recursion.go) |
+| Q52 | [132. Palindrome Partitioning II](../52-palindrome-partitioning-ii/README.md) | Hard | [Explanation](../52-palindrome-partitioning-ii/solution/README.md) · [Code](../52-palindrome-partitioning-ii/solution/01-recursion.go) |
+| Q53 | [329. Longest Increasing Path in a Matrix](../53-longest-increasing-path-in-a-matrix/README.md) | Hard | [Explanation](../53-longest-increasing-path-in-a-matrix/solution/README.md) · [Code](../53-longest-increasing-path-in-a-matrix/solution/01-recursion.go) |
+| Q54 | [354. Russian Doll Envelopes](../54-russian-doll-envelopes/README.md) | Hard | [Explanation](../54-russian-doll-envelopes/solution/README.md) · [Code](../54-russian-doll-envelopes/solution/01-recursion.go) |
+| Q55 | [312. Burst Balloons](../55-burst-balloons/README.md) | Hard | [Explanation](../55-burst-balloons/solution/README.md) · [Code](../55-burst-balloons/solution/01-recursion.go) |
+| Q56 | [1235. Maximum Profit in Job Scheduling](../56-maximum-profit-in-job-scheduling/README.md) | Hard | [Explanation](../56-maximum-profit-in-job-scheduling/solution/README.md) · [Code](../56-maximum-profit-in-job-scheduling/solution/01-recursion.go) |
+| Q23 | [174. Dungeon Game](../23-dungeon-game/README.md) | Hard | [Explanation](../23-dungeon-game/solution/README.md) · [Code](../23-dungeon-game/solution/01-recursion.go) |
+| Q42 | [115. Distinct Subsequences](../42-distinct-subsequences/README.md) | Hard | [Explanation](../42-distinct-subsequences/solution/README.md) · [Code](../42-distinct-subsequences/solution/01-recursion.go) |

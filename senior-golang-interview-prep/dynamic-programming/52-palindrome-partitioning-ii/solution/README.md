@@ -1,31 +1,24 @@
-# Q52. 132. Palindrome Partitioning II — worked solution
+# Q52. 132. Palindrome Partitioning II — simple progression
 
-[Question](../README.md) · [DP index](../../README.md) · [All solutions](../../SOLUTIONS.md) · [Go source](main.go) · [Tests](main_test.go) · [Revision notes](../../NOTES.md)
-
-## Problem and input contract
+[Question](../README.md) · [All solutions](../../SOLUTIONS.md) · [Step-by-step trace](TRACE.md) · [Tests](main_test.go)
 
 Split a nonempty string into palindromic substrings using the fewest cuts.
 
-[Official statement and constraints](https://leetcode.com/problems/palindrome-partitioning-ii/). The reference API uses `(s string) → int`. Unless an extension is explicitly described below, use inputs within the statement’s constraints. All variants preserve their input.
+Read and write one version at a time: **recursion → memoization → tabulation → optimization**. The numbered files are separate implementations. `main.go` only runs the same example through them.
 
-## State, recurrence and correctness
+## Understand the state first
 
-Precompute which inclusive intervals are palindromes. Then pieces(i) chooses the first palindromic piece s[i:end+1], adds one, and solves the remaining suffix. Empty suffix needs zero pieces. For a nonempty string, cuts are one fewer than pieces. The optimized method discovers palindrome intervals by center expansion and updates prefix cuts directly. Every predecessor prefix ends before the current center, so its relevant palindrome centers have already been processed; this makes the one-dimensional update order valid.
+| State | Meaning |
+| --- | --- |
+| What to remember | pieces(start): minimum palindromic pieces in the suffix |
+| Choice / recurrence | Try every palindromic first piece; 1+pieces(next) |
+| Base case | Empty suffix needs 0 pieces |
 
-**Recurrence to connect with the exercise:** Precompute palindromic intervals; pieces[0]=0; pieces[i]=min(pieces[j]+1) for palindromic s[j:i]. Return pieces[n]-1.
+## Small example
 
-## From recursion to tabulation
-
-The [source](main.go) exposes separate entry points so you can compare approaches directly:
-
-- `solveRecursive` runs the uncached recurrence on small inputs.
-- `solveMemo` runs that recurrence with a cache local to one call. A comma-ok lookup distinguishes zero/false answers from missing states.
-- `solveTabulated` fills the dependencies explicitly without recursion.
-- `solveOptimized` applies the storage reduction or proven alternative described below.
-
-The recursive and memoized entry points share the same recurrence helper with a `cached` flag. When false, the map stays nil and no writes occur; when true, answers are saved. Sharing the recurrence makes the effect of caching visible without duplicating the algorithm. Recursion is a learning baseline and can be too slow or too deep for large inputs.
-
-## Dry run
+```go
+solveRecursive("aab") // 1
+```
 
 | Prefix of "aab" | Best partition | Cuts |
 | --- | --- | --- |
@@ -33,26 +26,198 @@ The recursive and memoized entry points share the same recurrence helper with a 
 | "aa" | aa | 0 |
 | "aab" | aa / b | 1 |
 
-## Complexity by implementation
+Use the [execution trace](TRACE.md) to follow this module’s actual demo input through each version. The table above explains the central recurrence.
 
-| Entry point | Time | Additional storage, including recursion |
-| --- | --- | --- |
-| `solveRecursive` | O(n*2^n+n^2) upper bound | O(n^2) palindrome table + O(n) stack |
-| `solveMemo` | O(n^2) | O(n^2) |
-| `solveTabulated` | O(n^2) | O(n^2) |
-| `solveOptimized` | O(n^2) | O(n) |
+## 1. Simple recursion
 
-Where not defined otherwise, n is input length; m and n are the two string/grid dimensions, r is the number of triangle rows, and k is the number of choices/items. Bounds are worst-case unless stated. Returned output is listed explicitly where it dominates storage; input storage is excluded. Map operations assume expected constant time, with string hashing called out when it matters.
+Start with the base case, then write the choices from the state table. Do not add a cache yet. Follow a single branch to its base case before tracing the other branches.
 
-## Optimization, edge cases and Go details
+[Open 01-recursion.go](01-recursion.go) · [Trace this version](TRACE.md#recursive)
+
+```go
+package main
+
+func solveRecursive(s string) int {
+	if len(s) == 0 {
+		return 0
+	}
+	pal := palindromes(s)
+	return recurse(s, pal, 0) - 1
+}
+
+func recurse(s string, pal [][]bool, index int) int {
+	if index == len(s) {
+		return 0
+	}
+	best := len(s) - index
+	for end := index; end < len(s); end++ {
+		if pal[index][end] {
+			best = minInt(best, 1+recurse(s, pal, end+1))
+		}
+	}
+	return best
+}
+```
+
+**Time:** O(n*2^n+n^2) upper bound. **Space:** O(n^2) palindrome table + O(n) stack.
+
+## 2. Add memoization
+
+Keep the same recursive choices. Before solving a state, check its saved answer; after solving it, store the result. The memo starts at `-1`; valid stored answers here are nonnegative, so zero remains a valid cached answer.
+
+[Open 02-memoization.go](02-memoization.go) · [Trace this version](TRACE.md#memo)
+
+```go
+package main
+
+func solveMemo(s string) int {
+	if len(s) == 0 {
+		return 0
+	}
+	pal := palindromes(s)
+	memo := make([]int, len(s)+1)
+	for position := range memo {
+		memo[position] = -1
+	}
+	return memoHelper(s, pal, 0, memo) - 1
+}
+
+func memoHelper(s string, pal [][]bool, index int, memo []int) int {
+	if index == len(s) {
+		return 0
+	}
+	if memo[index] != -1 {
+		return memo[index]
+	}
+	best := len(s) - index
+	for end := index; end < len(s); end++ {
+		if pal[index][end] {
+			best = minInt(best, 1+memoHelper(s, pal, end+1, memo))
+		}
+	}
+	memo[index] = best
+	return best
+}
+```
+
+**Time:** O(n^2). **Space:** O(n^2).
+
+## 3. Build a table
+
+Build suffix answers backward using a precomputed palindrome table. For nonempty input, cuts=pieces-1. Replace recursive calls with already-filled entries.
+
+[Open 03-tabulation.go](03-tabulation.go) · [Trace this version](TRACE.md#tabulated)
+
+```go
+package main
+
+func solveTabulated(s string) int {
+	if len(s) == 0 {
+		return 0
+	}
+	pal := palindromes(s)
+	dp := make([]int, len(s)+1)
+	for end := 1; end <= len(s); end++ {
+		dp[end] = end
+		for start := 0; start < end; start++ {
+			if pal[start][end-1] {
+				dp[end] = minInt(dp[end], dp[start]+1)
+			}
+		}
+	}
+	return dp[len(s)] - 1
+}
+```
+
+**Time:** O(n^2). **Space:** O(n^2).
+
+## 4. Reduce space or use a simpler alternative
 
 The recursive baseline enumerates partitions but uses a precomputed palindrome predicate. In the center-based version cuts[0]=-1 makes a palindrome starting at zero need no cut. Empty input returns zero as a supported extension.
 
-The [table-driven tests](main_test.go) run every included approach against expected answers and check that inputs are unchanged. They cover the representative and boundary cases listed in the test fixtures. Extra tests, where present, target an algorithm-specific invariant or a larger case without invoking the expensive recursive baseline.
+[Open 04-optimized.go](04-optimized.go) · [Trace this version](TRACE.md#optimized)
 
-Additional [exhaustive small-input checks](properties_test.go) compare the implementations with an independent oracle.
+```go
+package main
 
-## Run and experiment
+func solveOptimized(s string) int {
+	if len(s) == 0 {
+		return 0
+	}
+	cuts := make([]int, len(s)+1)
+	for index := range cuts {
+		cuts[index] = index - 1
+	}
+	expand := func(l, r int) {
+		for l >= 0 && r < len(s) && s[l] == s[r] {
+			cuts[r+1] = minInt(cuts[r+1], cuts[l]+1)
+			l--
+			r++
+		}
+	}
+	for center := range s {
+		expand(center, center)
+		expand(center, center+1)
+	}
+	return cuts[len(s)]
+}
+```
+
+**Time:** O(n^2). **Space:** O(n).
+
+## Small helpers used above
+
+These are plain helpers for comparison or problem-specific preparation. Recursive and memoized versions have their own recurrence functions.
+
+[helpers.go](helpers.go)
+
+```go
+package main
+
+func palindromes(s string) [][]bool {
+	n := len(s)
+	pal := make([][]bool, n)
+	for index := range pal {
+		pal[index] = make([]bool, n)
+	}
+	for l := n - 1; l >= 0; l-- {
+		for r := l; r < n; r++ {
+			pal[l][r] = s[l] == s[r] && (r-l < 2 || pal[l+1][r-1])
+		}
+	}
+	return pal
+}
+
+func minInt(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
+}
+```
+
+## Why the recurrence works
+
+Precompute which inclusive intervals are palindromes. Then pieces(i) chooses the first palindromic piece s[i:end+1], adds one, and solves the remaining suffix. Empty suffix needs zero pieces. For a nonempty string, cuts are one fewer than pieces. The optimized method discovers palindrome intervals by center expansion and updates prefix cuts directly. Every predecessor prefix ends before the current center, so its relevant palindrome centers have already been processed; this makes the one-dimensional update order valid.
+
+## Compare the versions
+
+| Version | Time | Space, including recursion |
+| --- | --- | --- |
+| Recursive | O(n*2^n+n^2) upper bound | O(n^2) palindrome table + O(n) stack |
+| Memo | O(n^2) | O(n^2) |
+| Tabulated | O(n^2) | O(n^2) |
+| Optimized | O(n^2) | O(n) |
+
+Unless stated otherwise, n is input length; m/n are the two string or grid dimensions. Other symbols are defined in the problem-specific notes below. Space excludes input; output is called out when it dominates. Big-integer bounds count arithmetic operations/cells; their bit length adds cost.
+
+## Edge cases and implementation notes
+
+The recursive baseline enumerates partitions but uses a precomputed palindrome predicate. In the center-based version cuts[0]=-1 makes a palindrome starting at zero need no cut. Empty input returns zero as a supported extension.
+
+Use inputs within the [official statement](https://leetcode.com/problems/palindrome-partitioning-ii/) unless an extension is described here. All versions preserve input. String indexing uses bytes for the stated ASCII constraints. The small recursive demo is for learning; check its complexity before trying large inputs.
+
+## Run, trace, then rewrite
 
 From this `solution/` directory:
 
@@ -62,14 +227,8 @@ go test ./...
 go vet ./...
 ```
 
-`main` prints each included variant’s result for the same small example. For all 56 modules, run `bash verify.sh` from the [DP track directory](../../README.md). Only the standard library is used; there are no third-party dependencies.
+Use `go run .` to include the numbered source files and helpers. Read the [trace](TRACE.md), cover the code, and rebuild each version yourself. When adapting to LeetCode, rename the chosen `solve...` entry point to the required signature and include its helper functions/imports. Do not paste multiple `package main` lines into one file.
 
-## Interview follow-ups
+The [tests](main_test.go) compare every version with expected answers and check input preservation. `bash verify.sh` from the [DP directory](../../README.md) verifies all 56 modules. Go 1.20 or later is supported; only standard-library packages are used.
 
-- Why are cuts one fewer than the number of pieces?
-- Explain why each base case has its chosen value rather than the default zero value.
-- Point to the exact code that enforces evaluation order or prevents invalid choices.
-- Change one input constraint and explain which part of the state or numeric representation must change.
-- Rebuild the solution without opening this page, then record the attempt in [NOTES.md](../../NOTES.md).
-
-Reference code is available for comparison; it does not mark the exercise mastered.
+**Explain aloud:** Why are cuts one fewer than the number of pieces? Then state the base case, dependency order, and time/space cost. Record your own attempt in [NOTES.md](../../NOTES.md).

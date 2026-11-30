@@ -1,31 +1,24 @@
-# Q3. 746. Min Cost Climbing Stairs — worked solution
+# Q3. 746. Min Cost Climbing Stairs — simple progression
 
-[Question](../README.md) · [DP index](../../README.md) · [All solutions](../../SOLUTIONS.md) · [Go source](main.go) · [Tests](main_test.go) · [Revision notes](../../NOTES.md)
-
-## Problem and input contract
+[Question](../README.md) · [All solutions](../../SOLUTIONS.md) · [Step-by-step trace](TRACE.md) · [Tests](main_test.go)
 
 Find the minimum cost to reach the position after the last stair; you may start at index zero or one.
 
-[Official statement and constraints](https://leetcode.com/problems/min-cost-climbing-stairs/). The reference API uses `(cost []int) → int`. Unless an extension is explicitly described below, use inputs within the statement’s constraints. All variants preserve their input.
+Read and write one version at a time: **recursion → memoization → tabulation → optimization**. The numbered files are separate implementations. `main.go` only runs the same example through them.
 
-## State, recurrence and correctness
+## Understand the state first
 
-State i is the cheapest cost to arrive at position i, before paying any cost there. You can start at positions 0 or 1 for free. To reach i, pay either the preceding step’s cost after reaching i-1 or the cost two steps back after reaching i-2. These are the only legal final moves. The answer is position len(cost), above the last paid step.
+| State | Meaning |
+| --- | --- |
+| What to remember | best(step): minimum cost to arrive at step |
+| Choice / recurrence | min(best(step-1)+cost[step-1], best(step-2)+cost[step-2]) |
+| Base case | best(0)=best(1)=0: either starting position is free |
 
-**Recurrence to connect with the exercise:** dp[i] is the cost to reach position i; dp[0]=dp[1]=0; dp[i]=min(dp[i-1]+cost[i-1], dp[i-2]+cost[i-2]).
+## Small example
 
-## From recursion to tabulation
-
-The [source](main.go) exposes separate entry points so you can compare approaches directly:
-
-- `solveRecursive` runs the uncached recurrence on small inputs.
-- `solveMemo` runs that recurrence with a cache local to one call. A comma-ok lookup distinguishes zero/false answers from missing states.
-- `solveTabulated` fills the dependencies explicitly without recursion.
-- `solveOptimized` applies the storage reduction or proven alternative described below.
-
-The recursive and memoized entry points share the same recurrence helper with a `cached` flag. When false, the map stays nil and no writes occur; when true, answers are saved. Sharing the recurrence makes the effect of caching visible without duplicating the algorithm. Recursion is a learning baseline and can be too slow or too deep for large inputs.
-
-## Dry run
+```go
+solveRecursive([]int{4,7,2}) // 6
+```
 
 | Position | Candidate costs | Best |
 | --- | --- | --- |
@@ -33,24 +26,153 @@ The recursive and memoized entry points share the same recurrence helper with a 
 | 2 | 0+7, 0+4 | 4 |
 | 3 | 4+2, 0+7 | 6 |
 
-## Complexity by implementation
+Use the [execution trace](TRACE.md) to follow this module’s actual demo input through each version. The table above explains the central recurrence.
 
-| Entry point | Time | Additional storage, including recursion |
+## 1. Simple recursion
+
+Start with the base case, then write the choices from the state table. Do not add a cache yet. Follow a single branch to its base case before tracing the other branches.
+
+[Open 01-recursion.go](01-recursion.go) · [Trace this version](TRACE.md#recursive)
+
+```go
+package main
+
+func solveRecursive(cost []int) int {
+	return climbRecursive(cost, len(cost))
+}
+
+func climbRecursive(cost []int, step int) int {
+	if step <= 1 {
+		return 0
+	}
+	fromPrevious := climbRecursive(cost, step-1) + cost[step-1]
+	fromTwoBack := climbRecursive(cost, step-2) + cost[step-2]
+	return minInt(fromPrevious, fromTwoBack)
+}
+```
+
+**Time:** O(2^n). **Space:** O(n) stack.
+
+## 2. Add memoization
+
+Keep the same recursive choices. Before solving a state, check its saved answer; after solving it, store the result. The memo starts at `-1`; valid stored answers here are nonnegative, so zero remains a valid cached answer.
+
+[Open 02-memoization.go](02-memoization.go) · [Trace this version](TRACE.md#memo)
+
+```go
+package main
+
+func solveMemo(cost []int) int {
+	memo := make([]int, len(cost)+1)
+	for index := range memo {
+		memo[index] = -1
+	}
+	return climbMemoHelper(cost, len(cost), memo)
+}
+
+func climbMemoHelper(cost []int, step int, memo []int) int {
+	if step <= 1 {
+		return 0
+	}
+	if memo[step] != -1 {
+		return memo[step]
+	}
+	fromPrevious := climbMemoHelper(cost, step-1, memo) + cost[step-1]
+	fromTwoBack := climbMemoHelper(cost, step-2, memo) + cost[step-2]
+	memo[step] = minInt(fromPrevious, fromTwoBack)
+	return memo[step]
+}
+```
+
+**Time:** O(n). **Space:** O(n).
+
+## 3. Build a table
+
+Fill step 2 through len(cost); the final position is above the last paid step. Replace recursive calls with already-filled entries.
+
+[Open 03-tabulation.go](03-tabulation.go) · [Trace this version](TRACE.md#tabulated)
+
+```go
+package main
+
+func solveTabulated(cost []int) int {
+	dp := make([]int, len(cost)+1)
+	// Reaching either starting position is free.
+	dp[0], dp[1] = 0, 0
+	for step := 2; step <= len(cost); step++ {
+		fromPrevious := dp[step-1] + cost[step-1]
+		fromTwoBack := dp[step-2] + cost[step-2]
+		dp[step] = minInt(fromPrevious, fromTwoBack)
+	}
+	return dp[len(cost)]
+}
+```
+
+**Time:** O(n). **Space:** O(n).
+
+## 4. Reduce space or use a simpler alternative
+
+Keep the best costs for the previous two positions. Compute the current minimum before moving prev2 and prev1 forward; the input is unchanged.
+
+[Open 04-optimized.go](04-optimized.go) · [Trace this version](TRACE.md#optimized)
+
+```go
+package main
+
+func solveOptimized(cost []int) int {
+	prev2, prev1 := 0, 0
+	for step := 2; step <= len(cost); step++ {
+		fromPrevious := prev1 + cost[step-1]
+		fromTwoBack := prev2 + cost[step-2]
+		current := minInt(fromPrevious, fromTwoBack)
+		prev2 = prev1
+		prev1 = current
+	}
+	return prev1
+}
+```
+
+**Time:** O(n). **Space:** O(1).
+
+## Small helpers used above
+
+These are plain helpers for comparison or problem-specific preparation. Recursive and memoized versions have their own recurrence functions.
+
+[helpers.go](helpers.go)
+
+```go
+package main
+
+func minInt(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
+}
+```
+
+## Why the recurrence works
+
+State i is the cheapest cost to arrive at position i, before paying any cost there. You can start at positions 0 or 1 for free. To reach i, pay either the preceding step’s cost after reaching i-1 or the cost two steps back after reaching i-2. These are the only legal final moves. The answer is position len(cost), above the last paid step.
+
+## Compare the versions
+
+| Version | Time | Space, including recursion |
 | --- | --- | --- |
-| `solveRecursive` | O(2^n) | O(n) stack |
-| `solveMemo` | O(n) | O(n) |
-| `solveTabulated` | O(n) | O(n) |
-| `solveOptimized` | O(n) | O(1) |
+| Recursive | O(2^n) | O(n) stack |
+| Memo | O(n) | O(n) |
+| Tabulated | O(n) | O(n) |
+| Optimized | O(n) | O(1) |
 
-Where not defined otherwise, n is input length; m and n are the two string/grid dimensions, r is the number of triangle rows, and k is the number of choices/items. Bounds are worst-case unless stated. Returned output is listed explicitly where it dominates storage; input storage is excluded. Map operations assume expected constant time, with string hashing called out when it matters.
+Unless stated otherwise, n is input length; m/n are the two string or grid dimensions. Other symbols are defined in the problem-specific notes below. Space excludes input; output is called out when it dominates. Big-integer bounds count arithmetic operations/cells; their bit length adds cost.
 
-## Optimization, edge cases and Go details
+## Edge cases and implementation notes
 
-Parallel assignment reads the old pair before changing either variable; no input values are overwritten.
+Keep the best costs for the previous two positions. Compute the current minimum before moving prev2 and prev1 forward; the input is unchanged.
 
-The [table-driven tests](main_test.go) run every included approach against expected answers and check that inputs are unchanged. They cover the representative and boundary cases listed in the test fixtures. Extra tests, where present, target an algorithm-specific invariant or a larger case without invoking the expensive recursive baseline.
+Use inputs within the [official statement](https://leetcode.com/problems/min-cost-climbing-stairs/) unless an extension is described here. All versions preserve input. String indexing uses bytes for the stated ASCII constraints. The small recursive demo is for learning; check its complexity before trying large inputs.
 
-## Run and experiment
+## Run, trace, then rewrite
 
 From this `solution/` directory:
 
@@ -60,14 +182,8 @@ go test ./...
 go vet ./...
 ```
 
-`main` prints each included variant’s result for the same small example. For all 56 modules, run `bash verify.sh` from the [DP track directory](../../README.md). Only the standard library is used; there are no third-party dependencies.
+Use `go run .` to include the numbered source files and helpers. Read the [trace](TRACE.md), cover the code, and rebuild each version yourself. When adapting to LeetCode, rename the chosen `solve...` entry point to the required signature and include its helper functions/imports. Do not paste multiple `package main` lines into one file.
 
-## Interview follow-ups
+The [tests](main_test.go) compare every version with expected answers and check input preservation. `bash verify.sh` from the [DP directory](../../README.md) verifies all 56 modules. Go 1.20 or later is supported; only standard-library packages are used.
 
-- Does the state mean landing on a step or arriving above it?
-- Explain why each base case has its chosen value rather than the default zero value.
-- Point to the exact code that enforces evaluation order or prevents invalid choices.
-- Change one input constraint and explain which part of the state or numeric representation must change.
-- Rebuild the solution without opening this page, then record the attempt in [NOTES.md](../../NOTES.md).
-
-Reference code is available for comparison; it does not mark the exercise mastered.
+**Explain aloud:** Does the state mean landing on a step or arriving above it? Then state the base case, dependency order, and time/space cost. Record your own attempt in [NOTES.md](../../NOTES.md).

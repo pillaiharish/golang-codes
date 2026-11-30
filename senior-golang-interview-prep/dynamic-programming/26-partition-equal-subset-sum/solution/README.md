@@ -1,31 +1,24 @@
-# Q26. 416. Partition Equal Subset Sum — worked solution
+# Q26. 416. Partition Equal Subset Sum — simple progression
 
-[Question](../README.md) · [DP index](../../README.md) · [All solutions](../../SOLUTIONS.md) · [Go source](main.go) · [Tests](main_test.go) · [Revision notes](../../NOTES.md)
-
-## Problem and input contract
+[Question](../README.md) · [All solutions](../../SOLUTIONS.md) · [Step-by-step trace](TRACE.md) · [Tests](main_test.go)
 
 Decide whether all positive numbers can be split into two subsets with equal sum.
 
-[Official statement and constraints](https://leetcode.com/problems/partition-equal-subset-sum/). The reference API uses `(nums []int) → bool`. Unless an extension is explicitly described below, use inputs within the statement’s constraints. All variants preserve their input.
+Read and write one version at a time: **recursion → memoization → tabulation → optimization**. The numbered files are separate implementations. `main.go` only runs the same example through them.
 
-## State, recurrence and correctness
+## Understand the state first
 
-A partition exists exactly when some subset totals half the overall sum; an odd sum fails immediately. State (i,left) decides whether items from i onward can form the remaining target. Both take and skip advance i because each item may be used once. In the compressed table, amounts descend so dp[a-x] still belongs to the previous item layer.
+| State | Meaning |
+| --- | --- |
+| What to remember | possible(index,left): can remaining items make left? |
+| Choice / recurrence | Skip the item, or take it and advance the index |
+| Base case | left=0 succeeds; exhausted items fail |
 
-**Recurrence to connect with the exercise:** Reject odd totals; reachable[0]=true; process each value with target sums descending to enforce one use per item.
+## Small example
 
-## From recursion to tabulation
-
-The [source](main.go) exposes separate entry points so you can compare approaches directly:
-
-- `solveRecursive` runs the uncached recurrence on small inputs.
-- `solveMemo` runs that recurrence with a cache local to one call. A comma-ok lookup distinguishes zero/false answers from missing states.
-- `solveTabulated` fills the dependencies explicitly without recursion.
-- `solveOptimized` applies the storage reduction or proven alternative described below.
-
-The recursive and memoized entry points share the same recurrence helper with a `cached` flag. When false, the map stays nil and no writes occur; when true, answers are saved. Sharing the recurrence makes the effect of caching visible without duplicating the algorithm. Recursion is a learning baseline and can be too slow or too deep for large inputs.
-
-## Dry run
+```go
+solveRecursive([]int{1,2,3}) // true
+```
 
 | Items processed for [1,2,3], target 3 | Reachable sums ≤3 |
 | --- | --- |
@@ -34,24 +27,176 @@ The recursive and memoized entry points share the same recurrence helper with a 
 | 2 | {0,1,2,3} |
 | 3 | Target remains reachable |
 
-## Complexity by implementation
+Use the [execution trace](TRACE.md) to follow this module’s actual demo input through each version. The table above explains the central recurrence.
 
-| Entry point | Time | Additional storage, including recursion |
-| --- | --- | --- |
-| `solveRecursive` | O(2^n) | O(n) stack |
-| `solveMemo` | O(n*T) | O(n*T+n) |
-| `solveTabulated` | O(n*T) | O(n*T) |
-| `solveOptimized` | O(n*T) | O(T) |
+## 1. Simple recursion
 
-Where not defined otherwise, n is input length; m and n are the two string/grid dimensions, r is the number of triangle rows, and k is the number of choices/items. Bounds are worst-case unless stated. Returned output is listed explicitly where it dominates storage; input storage is excluded. Map operations assume expected constant time, with string hashing called out when it matters.
+Start with the base case, then write the choices from the state table. Do not add a cache yet. Follow a single branch to its base case before tracing the other branches.
 
-## Optimization, edge cases and Go details
+[Open 01-recursion.go](01-recursion.go) · [Trace this version](TRACE.md#recursive)
+
+```go
+package main
+
+func solveRecursive(nums []int) bool {
+	target := half(nums)
+	if target < 0 {
+		return false
+	}
+	return recurse(nums, 0, target)
+}
+
+func recurse(nums []int, index, left int) bool {
+	if left == 0 {
+		return true
+	}
+	if index == len(nums) {
+		return false
+	}
+	answer := recurse(nums, index+1, left) || (nums[index] <= left && recurse(nums, index+1, left-nums[index]))
+	return answer
+}
+```
+
+**Time:** O(2^n). **Space:** O(n) stack.
+
+## 2. Add memoization
+
+Keep the same recursive choices. Before solving a state, check its saved answer; after solving it, store the result. The map’s comma-ok lookup checks whether a state was stored, so cached zero or false answers are reused too.
+
+[Open 02-memoization.go](02-memoization.go) · [Trace this version](TRACE.md#memo)
+
+```go
+package main
+
+func solveMemo(nums []int) bool {
+	target := half(nums)
+	if target < 0 {
+		return false
+	}
+	memo := make(map[[2]int]bool)
+	return memoHelper(nums, 0, target, memo)
+}
+
+func memoHelper(nums []int, index, left int, memo map[[2]int]bool) bool {
+	if left == 0 {
+		return true
+	}
+	if index == len(nums) {
+		return false
+	}
+	key := [2]int{index, left}
+	if answer, ok := memo[key]; ok {
+		return answer
+	}
+	answer := memoHelper(nums, index+1, left, memo) || (nums[index] <= left && memoHelper(nums, index+1, left-nums[index], memo))
+	memo[key] = answer
+	return answer
+}
+```
+
+**Time:** O(n*T). **Space:** O(n*T+n).
+
+## 3. Build a table
+
+Reject odd total, then target half the sum. In the 1D version, amounts descend to prevent reusing an item. Replace recursive calls with already-filled entries.
+
+[Open 03-tabulation.go](03-tabulation.go) · [Trace this version](TRACE.md#tabulated)
+
+```go
+package main
+
+func solveTabulated(nums []int) bool {
+	target := half(nums)
+	if target < 0 {
+		return false
+	}
+	dp := make([][]bool, len(nums)+1)
+	for index := range dp {
+		dp[index] = make([]bool, target+1)
+		dp[index][0] = true
+	}
+	for index, value := range nums {
+		for a := 1; a <= target; a++ {
+			dp[index+1][a] = dp[index][a] || (a >= value && dp[index][a-value])
+		}
+	}
+	return dp[len(nums)][target]
+}
+```
+
+**Time:** O(n*T). **Space:** O(n*T).
+
+## 4. Reduce space or use a simpler alternative
 
 T is half the total. The [2,2,3,5] test exposes incorrect reuse: target 6 must not be formed by repeatedly taking a single 2 or 3. Cached false states are distinguished from missing states.
 
-The [table-driven tests](main_test.go) run every included approach against expected answers and check that inputs are unchanged. They cover the representative and boundary cases listed in the test fixtures. Extra tests, where present, target an algorithm-specific invariant or a larger case without invoking the expensive recursive baseline.
+[Open 04-optimized.go](04-optimized.go) · [Trace this version](TRACE.md#optimized)
 
-## Run and experiment
+```go
+package main
+
+func solveOptimized(nums []int) bool {
+	target := half(nums)
+	if target < 0 {
+		return false
+	}
+	dp := make([]bool, target+1)
+	dp[0] = true
+	for _, value := range nums {
+		for a := target; a >= value; a-- {
+			dp[a] = dp[a] || dp[a-value]
+		}
+	}
+	return dp[target]
+}
+```
+
+**Time:** O(n*T). **Space:** O(T).
+
+## Small helpers used above
+
+These are plain helpers for comparison or problem-specific preparation. Recursive and memoized versions have their own recurrence functions.
+
+[helpers.go](helpers.go)
+
+```go
+package main
+
+func half(nums []int) int {
+	s := 0
+	for _, value := range nums {
+		s += value
+	}
+	if s%2 != 0 {
+		return -1
+	}
+	return s / 2
+}
+```
+
+## Why the recurrence works
+
+A partition exists exactly when some subset totals half the overall sum; an odd sum fails immediately. State (i,left) decides whether items from i onward can form the remaining target. Both take and skip advance i because each item may be used once. In the compressed table, amounts descend so dp[a-x] still belongs to the previous item layer.
+
+## Compare the versions
+
+| Version | Time | Space, including recursion |
+| --- | --- | --- |
+| Recursive | O(2^n) | O(n) stack |
+| Memo | O(n*T) | O(n*T+n) |
+| Tabulated | O(n*T) | O(n*T) |
+| Optimized | O(n*T) | O(T) |
+
+Unless stated otherwise, n is input length; m/n are the two string or grid dimensions. Other symbols are defined in the problem-specific notes below. Space excludes input; output is called out when it dominates. Big-integer bounds count arithmetic operations/cells; their bit length adds cost.
+
+## Edge cases and implementation notes
+
+T is half the total. The [2,2,3,5] test exposes incorrect reuse: target 6 must not be formed by repeatedly taking a single 2 or 3. Cached false states are distinguished from missing states.
+
+Use inputs within the [official statement](https://leetcode.com/problems/partition-equal-subset-sum/) unless an extension is described here. All versions preserve input. String indexing uses bytes for the stated ASCII constraints. The small recursive demo is for learning; check its complexity before trying large inputs.
+
+## Run, trace, then rewrite
 
 From this `solution/` directory:
 
@@ -61,14 +206,8 @@ go test ./...
 go vet ./...
 ```
 
-`main` prints each included variant’s result for the same small example. For all 56 modules, run `bash verify.sh` from the [DP track directory](../../README.md). Only the standard library is used; there are no third-party dependencies.
+Use `go run .` to include the numbered source files and helpers. Read the [trace](TRACE.md), cover the code, and rebuild each version yourself. When adapting to LeetCode, rename the chosen `solve...` entry point to the required signature and include its helper functions/imports. Do not paste multiple `package main` lines into one file.
 
-## Interview follow-ups
+The [tests](main_test.go) compare every version with expected answers and check input preservation. `bash verify.sh` from the [DP directory](../../README.md) verifies all 56 modules. Go 1.20 or later is supported; only standard-library packages are used.
 
-- Why does an ascending 1D loop accidentally reuse an item?
-- Explain why each base case has its chosen value rather than the default zero value.
-- Point to the exact code that enforces evaluation order or prevents invalid choices.
-- Change one input constraint and explain which part of the state or numeric representation must change.
-- Rebuild the solution without opening this page, then record the attempt in [NOTES.md](../../NOTES.md).
-
-Reference code is available for comparison; it does not mark the exercise mastered.
+**Explain aloud:** Why does an ascending 1D loop accidentally reuse an item? Then state the base case, dependency order, and time/space cost. Record your own attempt in [NOTES.md](../../NOTES.md).

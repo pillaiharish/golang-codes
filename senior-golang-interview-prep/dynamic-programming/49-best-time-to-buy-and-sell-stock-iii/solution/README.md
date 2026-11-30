@@ -1,31 +1,24 @@
-# Q49. 123. Best Time to Buy and Sell Stock III — worked solution
+# Q49. 123. Best Time to Buy and Sell Stock III — simple progression
 
-[Question](../README.md) · [DP index](../../README.md) · [All solutions](../../SOLUTIONS.md) · [Go source](main.go) · [Tests](main_test.go) · [Revision notes](../../NOTES.md)
-
-## Problem and input contract
+[Question](../README.md) · [All solutions](../../SOLUTIONS.md) · [Step-by-step trace](TRACE.md) · [Tests](main_test.go)
 
 Find the maximum profit using at most two complete transactions.
 
-[Official statement and constraints](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iii/). The reference API uses `(prices []int) → int`. Unless an extension is explicitly described below, use inputs within the statement’s constraints. All variants preserve their input.
+Read and write one version at a time: **recursion → memoization → tabulation → optimization**. The numbered files are separate implementations. `main.go` only runs the same example through them.
 
-## State, recurrence and correctness
+## Understand the state first
 
-The DP state (day,left,holding) stores the best additional net profit from this day, with left completed sales still permitted and either zero or one share held. Rest advances a day. Buying pays the price and keeps left; selling earns the price and decrements left. The initial state is (0,cap,0). A terminal nonholding state earns zero, while terminal holding is invalid because a completed strategy must liquidate the share. The negative sentinel is below any valid profit under the official price bounds; the buy transition explicitly skips invalid successors.
+| State | Meaning |
+| --- | --- |
+| What to remember | best(day,action): maximum profit with this next buy/sell action |
+| Choice / recurrence | Even action buys, odd action sells; either take the action or skip today |
+| Base case | No days or no actions left gives 0 |
 
-**Recurrence to connect with the exercise:** Use day, holding status and completed-sale count; only a sell advances the count and at most two sells are allowed.
+## Small example
 
-## From recursion to tabulation
-
-The [source](main.go) exposes separate entry points so you can compare approaches directly:
-
-- `solveRecursive` runs the uncached recurrence on small inputs.
-- `solveMemo` runs that recurrence with a cache local to one call. A comma-ok lookup distinguishes zero/false answers from missing states.
-- `solveTabulated` fills the dependencies explicitly without recursion.
-- `solveOptimized` applies the storage reduction or proven alternative described below.
-
-The recursive and memoized entry points share the same recurrence helper with a `cached` flag. When false, the map stays nil and no writes occur; when true, answers are saved. Sharing the recurrence makes the effect of caching visible without duplicating the algorithm. Recursion is a learning baseline and can be too slow or too deep for large inputs.
-
-## Dry run
+```go
+solveRecursive([]int{1,4,2,7}) // 8
+```
 
 | Action for [1,4,2,7] | Cash change | Sales completed |
 | --- | --- | --- |
@@ -35,26 +28,189 @@ The recursive and memoized entry points share the same recurrence helper with a 
 | Sell at 7 | +7 | 2 |
 | Total | 8 | 2 |
 
-## Complexity by implementation
+Use the [execution trace](TRACE.md) to follow this module’s actual demo input through each version. The table above explains the central recurrence.
 
-| Entry point | Time | Additional storage, including recursion |
+## 1. Simple recursion
+
+Start with the base case, then write the choices from the state table. Do not add a cache yet. Follow a single branch to its base case before tracing the other branches.
+
+[Open 01-recursion.go](01-recursion.go) · [Trace this version](TRACE.md#recursive)
+
+```go
+package main
+
+func solveRecursive(prices []int) int {
+	limit := 4
+	return tradeRecursive(prices, 0, 0, limit)
+}
+
+// Actions alternate: buy, sell, buy, sell. A sale completes a transaction.
+func tradeRecursive(prices []int, day, action, limit int) int {
+	if day == len(prices) || action == limit {
+		return 0
+	}
+	skip := tradeRecursive(prices, day+1, action, limit)
+	var take int
+	if action%2 == 0 {
+		take = -prices[day] + tradeRecursive(prices, day+1, action+1, limit)
+	} else {
+		take = prices[day] + tradeRecursive(prices, day+1, action+1, limit)
+	}
+	answer := maxInt(skip, take)
+	return answer
+}
+```
+
+**Time:** O(2^n) upper bound. **Space:** O(n) stack.
+
+## 2. Add memoization
+
+Keep the same recursive choices. Before solving a state, check its saved answer; after solving it, store the result. The memo starts at `-1`; valid stored answers here are nonnegative, so zero remains a valid cached answer.
+
+[Open 02-memoization.go](02-memoization.go) · [Trace this version](TRACE.md#memo)
+
+```go
+package main
+
+func solveMemo(prices []int) int {
+	limit := 4
+	memo := make([][]int, len(prices))
+	for day := range memo {
+		memo[day] = make([]int, limit)
+		for action := range memo[day] {
+			memo[day][action] = -1
+		}
+	}
+	return tradeMemo(prices, 0, 0, limit, memo)
+}
+
+// Actions alternate: buy, sell, buy, sell. A sale completes a transaction.
+func tradeMemo(prices []int, day, action, limit int, memo [][]int) int {
+	if day == len(prices) || action == limit {
+		return 0
+	}
+	if memo[day][action] != -1 {
+		return memo[day][action]
+	}
+	skip := tradeMemo(prices, day+1, action, limit, memo)
+	var take int
+	if action%2 == 0 {
+		take = -prices[day] + tradeMemo(prices, day+1, action+1, limit, memo)
+	} else {
+		take = prices[day] + tradeMemo(prices, day+1, action+1, limit, memo)
+	}
+	answer := maxInt(skip, take)
+	memo[day][action] = answer
+	return answer
+}
+```
+
+**Time:** O(n). **Space:** O(n).
+
+## 3. Build a table
+
+Fill days backward over 4 actions for two transactions, or 2*K actions for K transactions. Each transition reads the next day. Replace recursive calls with already-filled entries.
+
+[Open 03-tabulation.go](03-tabulation.go) · [Trace this version](TRACE.md#tabulated)
+
+```go
+package main
+
+func solveTabulated(prices []int) int {
+	limit := 4
+	dp := make([][]int, len(prices)+1)
+	for day := range dp {
+		dp[day] = make([]int, limit+1)
+	}
+	for day := len(prices) - 1; day >= 0; day-- {
+		for action := limit - 1; action >= 0; action-- {
+			skip := dp[day+1][action]
+			var take int
+			if action%2 == 0 {
+				take = -prices[day] + dp[day+1][action+1]
+			} else {
+				take = prices[day] + dp[day+1][action+1]
+			}
+			dp[day][action] = maxInt(skip, take)
+		}
+	}
+	return dp[0][0]
+}
+```
+
+**Time:** O(n). **Space:** O(n).
+
+## 4. Reduce space or use a simpler alternative
+
+Four actions are a fixed-size state set: buy, sell, buy, sell. Keep a next-day row and a current-day row; neither is updated while the other is being read.
+
+[Open 04-optimized.go](04-optimized.go) · [Trace this version](TRACE.md#optimized)
+
+```go
+package main
+
+func solveOptimized(prices []int) int {
+	limit := 4
+	next := make([]int, limit+1)
+	for day := len(prices) - 1; day >= 0; day-- {
+		current := make([]int, limit+1)
+		for action := limit - 1; action >= 0; action-- {
+			skip := next[action]
+			var take int
+			if action%2 == 0 {
+				take = -prices[day] + next[action+1]
+			} else {
+				take = prices[day] + next[action+1]
+			}
+			current[action] = maxInt(skip, take)
+		}
+		next = current
+	}
+	return next[0]
+}
+```
+
+**Time:** O(n). **Space:** O(1) for fixed k=2.
+
+## Small helpers used above
+
+These are plain helpers for comparison or problem-specific preparation. Recursive and memoized versions have their own recurrence functions.
+
+[helpers.go](helpers.go)
+
+```go
+package main
+
+func maxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
+}
+```
+
+## Why the recurrence works
+
+best(day,action): maximum profit with this next buy/sell action. Even action buys, odd action sells; either take the action or skip today Fill days backward over 4 actions for two transactions, or 2*K actions for K transactions. Each transition reads the next day. At the end we allow no further action and return 0. With nonnegative prices, an unfinished purchase cannot improve the answer starting without stock, so this terminal rule is safe for the maximum-profit result. The code does not reconstruct a trading schedule.
+
+## Compare the versions
+
+| Version | Time | Space, including recursion |
 | --- | --- | --- |
-| `solveRecursive` | O(2^n) upper bound | O(n) stack |
-| `solveMemo` | O(n) | O(n) |
-| `solveTabulated` | O(n) | O(n) |
-| `solveOptimized` | O(n) | O(1) for fixed k=2 |
+| Recursive | O(2^n) upper bound | O(n) stack |
+| Memo | O(n) | O(n) |
+| Tabulated | O(n) | O(n) |
+| Optimized | O(n) | O(1) for fixed k=2 |
 
-Where not defined otherwise, n is input length; m and n are the two string/grid dimensions, r is the number of triangle rows, and k is the number of choices/items. Bounds are worst-case unless stated. Returned output is listed explicitly where it dominates storage; input storage is excluded. Map operations assume expected constant time, with string hashing called out when it matters.
+Unless stated otherwise, n is input length; m/n are the two string or grid dimensions. Other symbols are defined in the problem-specific notes below. Space excludes input; output is called out when it dominates. Big-integer bounds count arithmetic operations/cells; their bit length adds cost.
 
-## Optimization, edge cases and Go details
+## Edge cases and implementation notes
 
-Two remaining-transaction slots and holding status form a fixed-size state set. Rolling stores only the next day; using a complete separate current layer avoids accidental same-day state reuse.
+Four actions are a fixed-size state set: buy, sell, buy, sell. Keep a next-day row and a current-day row; neither is updated while the other is being read.
 
-The [table-driven tests](main_test.go) run every included approach against expected answers and check that inputs are unchanged. They cover the representative and boundary cases listed in the test fixtures. Extra tests, where present, target an algorithm-specific invariant or a larger case without invoking the expensive recursive baseline.
+Use inputs within the [official statement](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iii/) unless an extension is described here. All versions preserve input. String indexing uses bytes for the stated ASCII constraints. The small recursive demo is for learning; check its complexity before trying large inputs.
 
-Additional [exhaustive small-input checks](properties_test.go) compare the implementations with an independent oracle.
-
-## Run and experiment
+## Run, trace, then rewrite
 
 From this `solution/` directory:
 
@@ -64,14 +220,8 @@ go test ./...
 go vet ./...
 ```
 
-`main` prints each included variant’s result for the same small example. For all 56 modules, run `bash verify.sh` from the [DP track directory](../../README.md). Only the standard library is used; there are no third-party dependencies.
+Use `go run .` to include the numbered source files and helpers. Read the [trace](TRACE.md), cover the code, and rebuild each version yourself. When adapting to LeetCode, rename the chosen `solve...` entry point to the required signature and include its helper functions/imports. Do not paste multiple `package main` lines into one file.
 
-## Interview follow-ups
+The [tests](main_test.go) compare every version with expected answers and check input preservation. `bash verify.sh` from the [DP directory](../../README.md) verifies all 56 modules. Go 1.20 or later is supported; only standard-library packages are used.
 
-- How do you define whether a transaction is counted at buy or sell?
-- Explain why each base case has its chosen value rather than the default zero value.
-- Point to the exact code that enforces evaluation order or prevents invalid choices.
-- Change one input constraint and explain which part of the state or numeric representation must change.
-- Rebuild the solution without opening this page, then record the attempt in [NOTES.md](../../NOTES.md).
-
-Reference code is available for comparison; it does not mark the exercise mastered.
+**Explain aloud:** How do you define whether a transaction is counted at buy or sell? Then state the base case, dependency order, and time/space cost. Record your own attempt in [NOTES.md](../../NOTES.md).

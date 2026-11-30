@@ -1,31 +1,24 @@
-# Q10. 198. House Robber — worked solution
+# Q10. 198. House Robber — simple progression
 
-[Question](../README.md) · [DP index](../../README.md) · [All solutions](../../SOLUTIONS.md) · [Go source](main.go) · [Tests](main_test.go) · [Revision notes](../../NOTES.md)
-
-## Problem and input contract
+[Question](../README.md) · [All solutions](../../SOLUTIONS.md) · [Step-by-step trace](TRACE.md) · [Tests](main_test.go)
 
 Maximize the sum of nonadjacent house values on a line.
 
-[Official statement and constraints](https://leetcode.com/problems/house-robber/). The reference API uses `(nums []int) → int`. Unless an extension is explicitly described below, use inputs within the statement’s constraints. All variants preserve their input.
+Read and write one version at a time: **recursion → memoization → tabulation → optimization**. The numbered files are separate implementations. `main.go` only runs the same example through them.
 
-## State, recurrence and correctness
+## Understand the state first
 
-The suffix state best(i) chooses whether to rob house i. Skipping leaves i+1; taking it earns nums[i] and forces the next choice to i+2. Passing the final house yields zero. The recursive and full-table versions use suffixes, while the rolling version uses processed prefixes; both enumerate the same take/skip alternatives.
+| State | Meaning |
+| --- | --- |
+| What to remember | best(count): maximum money from the first count houses |
+| Choice / recurrence | max(best(count-1), nums[count-1]+best(count-2)) |
+| Base case | No houses gives 0; one house gives nums[0] |
 
-**Recurrence to connect with the exercise:** For the first i houses, dp[0]=0, dp[1]=nums[0]; dp[i]=max(dp[i-1], nums[i-1]+dp[i-2]).
+## Small example
 
-## From recursion to tabulation
-
-The [source](main.go) exposes separate entry points so you can compare approaches directly:
-
-- `solveRecursive` runs the uncached recurrence on small inputs.
-- `solveMemo` runs that recurrence with a cache local to one call. A comma-ok lookup distinguishes zero/false answers from missing states.
-- `solveTabulated` fills the dependencies explicitly without recursion.
-- `solveOptimized` applies the storage reduction or proven alternative described below.
-
-The recursive and memoized entry points share the same recurrence helper with a `cached` flag. When false, the map stays nil and no writes occur; when true, answers are saved. Sharing the recurrence makes the effect of caching visible without duplicating the algorithm. Recursion is a learning baseline and can be too slow or too deep for large inputs.
-
-## Dry run
+```go
+solveRecursive([]int{3,2,5,10,7}) // 15
+```
 
 | Processed value | Skip | Take | Prefix best |
 | --- | --- | --- | --- |
@@ -35,24 +28,159 @@ The recursive and memoized entry points share the same recurrence helper with a 
 | 10 | 8 | 3+10 | 13 |
 | 7 | 13 | 8+7 | 15 |
 
-## Complexity by implementation
+Use the [execution trace](TRACE.md) to follow this module’s actual demo input through each version. The table above explains the central recurrence.
 
-| Entry point | Time | Additional storage, including recursion |
-| --- | --- | --- |
-| `solveRecursive` | O(2^n) | O(n) stack |
-| `solveMemo` | O(n) | O(n) |
-| `solveTabulated` | O(n) | O(n) |
-| `solveOptimized` | O(n) | O(1) |
+## 1. Simple recursion
 
-Where not defined otherwise, n is input length; m and n are the two string/grid dimensions, r is the number of triangle rows, and k is the number of choices/items. Bounds are worst-case unless stated. Returned output is listed explicitly where it dominates storage; input storage is excluded. Map operations assume expected constant time, with string hashing called out when it matters.
+Start with the base case, then write the choices from the state table. Do not add a cache yet. Follow a single branch to its base case before tracing the other branches.
 
-## Optimization, edge cases and Go details
+[Open 01-recursion.go](01-recursion.go) · [Trace this version](TRACE.md#recursive)
+
+```go
+package main
+
+func solveRecursive(nums []int) int { return robRecursive(nums, len(nums)) }
+
+func robRecursive(nums []int, count int) int {
+	if count == 0 {
+		return 0
+	}
+	if count == 1 {
+		return nums[0]
+	}
+	skip := robRecursive(nums, count-1)
+	take := nums[count-1] + robRecursive(nums, count-2)
+	return maxInt(skip, take)
+}
+```
+
+**Time:** O(2^n). **Space:** O(n) stack.
+
+## 2. Add memoization
+
+Keep the same recursive choices. Before solving a state, check its saved answer; after solving it, store the result. The memo starts at `-1`; valid stored answers here are nonnegative, so zero remains a valid cached answer.
+
+[Open 02-memoization.go](02-memoization.go) · [Trace this version](TRACE.md#memo)
+
+```go
+package main
+
+func solveMemo(nums []int) int {
+	memo := make([]int, len(nums)+1)
+	for index := range memo {
+		memo[index] = -1
+	}
+	return robMemoHelper(nums, len(nums), memo)
+}
+
+func robMemoHelper(nums []int, count int, memo []int) int {
+	if count == 0 {
+		return 0
+	}
+	if count == 1 {
+		return nums[0]
+	}
+	if memo[count] != -1 {
+		return memo[count]
+	}
+	skip := robMemoHelper(nums, count-1, memo)
+	take := nums[count-1] + robMemoHelper(nums, count-2, memo)
+	memo[count] = maxInt(skip, take)
+	return memo[count]
+}
+```
+
+**Time:** O(n). **Space:** O(n).
+
+## 3. Build a table
+
+Use prefix counts throughout: skip the last house, or take it and use the prefix two houses back. Replace recursive calls with already-filled entries.
+
+[Open 03-tabulation.go](03-tabulation.go) · [Trace this version](TRACE.md#tabulated)
+
+```go
+package main
+
+func solveTabulated(nums []int) int {
+	if len(nums) == 0 {
+		return 0
+	}
+	dp := make([]int, len(nums)+1)
+	dp[0], dp[1] = 0, nums[0]
+	for count := 2; count <= len(nums); count++ {
+		skip := dp[count-1]
+		take := nums[count-1] + dp[count-2]
+		dp[count] = maxInt(skip, take)
+	}
+	return dp[len(nums)]
+}
+```
+
+**Time:** O(n). **Space:** O(n).
+
+## 4. Reduce space or use a simpler alternative
 
 Keep the best answers for the previous two prefixes. An empty input returns zero as a convenient extension; house values are nonnegative.
 
-The [table-driven tests](main_test.go) run every included approach against expected answers and check that inputs are unchanged. They cover the representative and boundary cases listed in the test fixtures. Extra tests, where present, target an algorithm-specific invariant or a larger case without invoking the expensive recursive baseline.
+[Open 04-optimized.go](04-optimized.go) · [Trace this version](TRACE.md#optimized)
 
-## Run and experiment
+```go
+package main
+
+func solveOptimized(nums []int) int {
+	prev2, prev1 := 0, 0
+	for _, money := range nums {
+		skip := prev1
+		take := money + prev2
+		current := maxInt(skip, take)
+		prev2 = prev1
+		prev1 = current
+	}
+	return prev1
+}
+```
+
+**Time:** O(n). **Space:** O(1).
+
+## Small helpers used above
+
+These are plain helpers for comparison or problem-specific preparation. Recursive and memoized versions have their own recurrence functions.
+
+[helpers.go](helpers.go)
+
+```go
+package main
+
+func maxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
+}
+```
+
+## Why the recurrence works
+
+Use count as a prefix length. Skipping the last house leaves count-1 houses. Taking it earns nums[count-1] and leaves count-2 houses. These are the only choices, and they never select adjacent houses. Every version now uses this prefix recurrence.
+
+## Compare the versions
+
+| Version | Time | Space, including recursion |
+| --- | --- | --- |
+| Recursive | O(2^n) | O(n) stack |
+| Memo | O(n) | O(n) |
+| Tabulated | O(n) | O(n) |
+| Optimized | O(n) | O(1) |
+
+Unless stated otherwise, n is input length; m/n are the two string or grid dimensions. Other symbols are defined in the problem-specific notes below. Space excludes input; output is called out when it dominates. Big-integer bounds count arithmetic operations/cells; their bit length adds cost.
+
+## Edge cases and implementation notes
+
+Keep the best answers for the previous two prefixes. An empty input returns zero as a convenient extension; house values are nonnegative.
+
+Use inputs within the [official statement](https://leetcode.com/problems/house-robber/) unless an extension is described here. All versions preserve input. String indexing uses bytes for the stated ASCII constraints. The small recursive demo is for learning; check its complexity before trying large inputs.
+
+## Run, trace, then rewrite
 
 From this `solution/` directory:
 
@@ -62,14 +190,8 @@ go test ./...
 go vet ./...
 ```
 
-`main` prints each included variant’s result for the same small example. For all 56 modules, run `bash verify.sh` from the [DP track directory](../../README.md). Only the standard library is used; there are no third-party dependencies.
+Use `go run .` to include the numbered source files and helpers. Read the [trace](TRACE.md), cover the code, and rebuild each version yourself. When adapting to LeetCode, rename the chosen `solve...` entry point to the required signature and include its helper functions/imports. Do not paste multiple `package main` lines into one file.
 
-## Interview follow-ups
+The [tests](main_test.go) compare every version with expected answers and check input preservation. `bash verify.sh` from the [DP directory](../../README.md) verifies all 56 modules. Go 1.20 or later is supported; only standard-library packages are used.
 
-- What does choosing the current house forbid?
-- Explain why each base case has its chosen value rather than the default zero value.
-- Point to the exact code that enforces evaluation order or prevents invalid choices.
-- Change one input constraint and explain which part of the state or numeric representation must change.
-- Rebuild the solution without opening this page, then record the attempt in [NOTES.md](../../NOTES.md).
-
-Reference code is available for comparison; it does not mark the exercise mastered.
+**Explain aloud:** What does choosing the current house forbid? Then state the base case, dependency order, and time/space cost. Record your own attempt in [NOTES.md](../../NOTES.md).

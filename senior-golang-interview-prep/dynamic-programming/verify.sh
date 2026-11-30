@@ -10,7 +10,7 @@ count=0
 for exercise in "$track_dir"/[0-9]*; do
     [[ -d "$exercise" ]] || continue
     solution="$exercise/solution"
-    for required in README.md go.mod main.go main_test.go; do
+    for required in README.md TRACE.md go.mod main.go main_test.go 01-recursion.go 02-memoization.go 03-tabulation.go; do
         if [[ ! -f "$solution/$required" ]]; then
             echo "Missing $solution/$required" >&2
             exit 1

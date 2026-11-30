@@ -1,31 +1,24 @@
-# Q21. 120. Triangle — worked solution
+# Q21. 120. Triangle — simple progression
 
-[Question](../README.md) · [DP index](../../README.md) · [All solutions](../../SOLUTIONS.md) · [Go source](main.go) · [Tests](main_test.go) · [Revision notes](../../NOTES.md)
-
-## Problem and input contract
+[Question](../README.md) · [All solutions](../../SOLUTIONS.md) · [Step-by-step trace](TRACE.md) · [Tests](main_test.go)
 
 Find the minimum top-to-bottom sum; from column c you may move to c or c+1 on the next row.
 
-[Official statement and constraints](https://leetcode.com/problems/triangle/). The reference API uses `(triangle [][]int) → int`. Unless an extension is explicitly described below, use inputs within the statement’s constraints. All variants preserve their input.
+Read and write one version at a time: **recursion → memoization → tabulation → optimization**. The numbered files are separate implementations. `main.go` only runs the same example through them.
 
-## State, recurrence and correctness
+## Understand the state first
 
-best(r,c) is the minimum cost from this position to the bottom, including the position. Both legal children lie in the next row at c or c+1. The last row already contains complete suffix costs. Working upward resolves the children first. In a rolling row, scan c upward so dp[c+1] still belongs to the row below.
+| State | Meaning |
+| --- | --- |
+| What to remember | best(row,col): cheapest suffix path including this triangle cell |
+| Choice / recurrence | triangle[row][col] + min(below, below-right) |
+| Base case | A last-row cell returns its own value |
 
-**Recurrence to connect with the exercise:** Start with the last row; best[c]=triangle[r][c]+min(best[c],best[c+1]), processing each row left to right while moving upward.
+## Small example
 
-## From recursion to tabulation
-
-The [source](main.go) exposes separate entry points so you can compare approaches directly:
-
-- `solveRecursive` runs the uncached recurrence on small inputs.
-- `solveMemo` runs that recurrence with a cache local to one call. A comma-ok lookup distinguishes zero/false answers from missing states.
-- `solveTabulated` fills the dependencies explicitly without recursion.
-- `solveOptimized` applies the storage reduction or proven alternative described below.
-
-The recursive and memoized entry points share the same recurrence helper with a `cached` flag. When false, the map stays nil and no writes occur; when true, answers are saved. Sharing the recurrence makes the effect of caching visible without duplicating the algorithm. Recursion is a learning baseline and can be too slow or too deep for large inputs.
-
-## Dry run
+```go
+solveRecursive([][]int{{1},{2,3},{4,5,6}}) // 7
+```
 
 | Row processed bottom-up | Live costs |
 | --- | --- |
@@ -33,24 +26,154 @@ The recursive and memoized entry points share the same recurrence helper with a 
 | [2,3] | [2+4,3+5] = [6,8] |
 | [1] | [1+6] = [7] |
 
-## Complexity by implementation
+Use the [execution trace](TRACE.md) to follow this module’s actual demo input through each version. The table above explains the central recurrence.
 
-| Entry point | Time | Additional storage, including recursion |
-| --- | --- | --- |
-| `solveRecursive` | O(2^r) | O(r) stack |
-| `solveMemo` | O(r^2) | O(r^2) |
-| `solveTabulated` | O(r^2) | O(r^2) |
-| `solveOptimized` | O(r^2) | O(r) |
+## 1. Simple recursion
 
-Where not defined otherwise, n is input length; m and n are the two string/grid dimensions, r is the number of triangle rows, and k is the number of choices/items. Bounds are worst-case unless stated. Returned output is listed explicitly where it dominates storage; input storage is excluded. Map operations assume expected constant time, with string hashing called out when it matters.
+Start with the base case, then write the choices from the state table. Do not add a cache yet. Follow a single branch to its base case before tracing the other branches.
 
-## Optimization, edge cases and Go details
+[Open 01-recursion.go](01-recursion.go) · [Trace this version](TRACE.md#recursive)
+
+```go
+package main
+
+func solveRecursive(triangle [][]int) int {
+	return recurse(triangle, 0, 0)
+}
+
+func recurse(triangle [][]int, row, col int) int {
+	if row == len(triangle)-1 {
+		return triangle[row][col]
+	}
+	answer := triangle[row][col] + minInt(recurse(triangle, row+1, col), recurse(triangle, row+1, col+1))
+	return answer
+}
+```
+
+**Time:** O(2^r). **Space:** O(r) stack.
+
+## 2. Add memoization
+
+Keep the same recursive choices. Before solving a state, check its saved answer; after solving it, store the result. A separate `computed` flag distinguishes an answer from an uncomputed state, including zero or negative answers.
+
+[Open 02-memoization.go](02-memoization.go) · [Trace this version](TRACE.md#memo)
+
+```go
+package main
+
+func solveMemo(triangle [][]int) int {
+	memo := make([][]int, len(triangle))
+	computed := make([][]bool, len(triangle))
+	for row := range memo {
+		memo[row] = make([]int, len(triangle[row]))
+		computed[row] = make([]bool, len(triangle[row]))
+	}
+	return memoHelper(triangle, 0, 0, memo, computed)
+}
+
+func memoHelper(triangle [][]int, row, col int, memo [][]int, computed [][]bool) int {
+	if row == len(triangle)-1 {
+		return triangle[row][col]
+	}
+	if computed[row][col] {
+		return memo[row][col]
+	}
+	answer := triangle[row][col] + minInt(memoHelper(triangle, row+1, col, memo, computed), memoHelper(triangle, row+1, col+1, memo, computed))
+	memo[row][col] = answer
+	computed[row][col] = true
+	return answer
+}
+```
+
+**Time:** O(r^2). **Space:** O(r^2).
+
+## 3. Build a table
+
+Copy the last row, then work upward so both children are ready. Replace recursive calls with already-filled entries.
+
+[Open 03-tabulation.go](03-tabulation.go) · [Trace this version](TRACE.md#tabulated)
+
+```go
+package main
+
+func solveTabulated(triangle [][]int) int {
+	cols := len(triangle)
+	dp := make([][]int, cols)
+	for row := cols - 1; row >= 0; row-- {
+		dp[row] = append([]int(nil), triangle[row]...)
+		if row+1 < cols {
+			for col := range dp[row] {
+				dp[row][col] += minInt(dp[row+1][col], dp[row+1][col+1])
+			}
+		}
+	}
+	return dp[0][0]
+}
+```
+
+**Time:** O(r^2). **Space:** O(r^2).
+
+## 4. Reduce space or use a simpler alternative
 
 Copy the last row before updating; assigning the slice directly would mutate the caller’s triangle. Negative values are valid and memoization uses presence rather than a numeric sentinel.
 
-The [table-driven tests](main_test.go) run every included approach against expected answers and check that inputs are unchanged. They cover the representative and boundary cases listed in the test fixtures. Extra tests, where present, target an algorithm-specific invariant or a larger case without invoking the expensive recursive baseline.
+[Open 04-optimized.go](04-optimized.go) · [Trace this version](TRACE.md#optimized)
 
-## Run and experiment
+```go
+package main
+
+func solveOptimized(triangle [][]int) int {
+	dp := append([]int(nil), triangle[len(triangle)-1]...)
+	for row := len(triangle) - 2; row >= 0; row-- {
+		for col := 0; col <= row; col++ {
+			dp[col] = triangle[row][col] + minInt(dp[col], dp[col+1])
+		}
+	}
+	return dp[0]
+}
+```
+
+**Time:** O(r^2). **Space:** O(r).
+
+## Small helpers used above
+
+These are plain helpers for comparison or problem-specific preparation. Recursive and memoized versions have their own recurrence functions.
+
+[helpers.go](helpers.go)
+
+```go
+package main
+
+func minInt(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
+}
+```
+
+## Why the recurrence works
+
+best(r,c) is the minimum cost from this position to the bottom, including the position. Both legal children lie in the next row at c or c+1. The last row already contains complete suffix costs. Working upward resolves the children first. In a rolling row, scan c upward so dp[c+1] still belongs to the row below.
+
+## Compare the versions
+
+| Version | Time | Space, including recursion |
+| --- | --- | --- |
+| Recursive | O(2^r) | O(r) stack |
+| Memo | O(r^2) | O(r^2) |
+| Tabulated | O(r^2) | O(r^2) |
+| Optimized | O(r^2) | O(r) |
+
+Unless stated otherwise, n is input length; m/n are the two string or grid dimensions. Other symbols are defined in the problem-specific notes below. Space excludes input; output is called out when it dominates. Big-integer bounds count arithmetic operations/cells; their bit length adds cost.
+
+## Edge cases and implementation notes
+
+Copy the last row before updating; assigning the slice directly would mutate the caller’s triangle. Negative values are valid and memoization uses presence rather than a numeric sentinel.
+
+Use inputs within the [official statement](https://leetcode.com/problems/triangle/) unless an extension is described here. All versions preserve input. String indexing uses bytes for the stated ASCII constraints. The small recursive demo is for learning; check its complexity before trying large inputs.
+
+## Run, trace, then rewrite
 
 From this `solution/` directory:
 
@@ -60,14 +183,8 @@ go test ./...
 go vet ./...
 ```
 
-`main` prints each included variant’s result for the same small example. For all 56 modules, run `bash verify.sh` from the [DP track directory](../../README.md). Only the standard library is used; there are no third-party dependencies.
+Use `go run .` to include the numbered source files and helpers. Read the [trace](TRACE.md), cover the code, and rebuild each version yourself. When adapting to LeetCode, rename the chosen `solve...` entry point to the required signature and include its helper functions/imports. Do not paste multiple `package main` lines into one file.
 
-## Interview follow-ups
+The [tests](main_test.go) compare every version with expected answers and check input preservation. `bash verify.sh` from the [DP directory](../../README.md) verifies all 56 modules. Go 1.20 or later is supported; only standard-library packages are used.
 
-- Which direction lets you reuse the row below?
-- Explain why each base case has its chosen value rather than the default zero value.
-- Point to the exact code that enforces evaluation order or prevents invalid choices.
-- Change one input constraint and explain which part of the state or numeric representation must change.
-- Rebuild the solution without opening this page, then record the attempt in [NOTES.md](../../NOTES.md).
-
-Reference code is available for comparison; it does not mark the exercise mastered.
+**Explain aloud:** Which direction lets you reuse the row below? Then state the base case, dependency order, and time/space cost. Record your own attempt in [NOTES.md](../../NOTES.md).

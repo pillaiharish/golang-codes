@@ -69,7 +69,7 @@ go test ./...
 go run .
 ```
 
-Reference entry points are `solveRecursive`, `solveMemo`, `solveTabulated`, and, where useful, `solveOptimized`. Recursive and memoized variants share the same recurrence helper with caching disabled or enabled; the uncached path does not allocate or write a cache. Each solution explains its final optimization or why a further space reduction is inappropriate.
+Reference entry points are `solveRecursive`, `solveMemo`, `solveTabulated`, and, where useful, `solveOptimized`. Read the separate numbered files in that order: `01-recursion.go`, `02-memoization.go`, `03-tabulation.go`, then `04-optimized.go`. Each recurrence is written independently so the only new idea in step 2 is caching. The guide includes full code and a `TRACE.md` page showing calls, cache hits, and state updates. Run `go run .` to include every file; `main.go` only contains the demo. Each guide explains its final optimization or why no additional implementation is useful.
 
 Compare variants on small inputs, including cases that expose incorrect base cases, overwritten state or duplicate counting. Do not run an exponential recursive baseline on large inputs. Keep caches local to each call, and copy inputs when experimenting with a mutating variant.
 
