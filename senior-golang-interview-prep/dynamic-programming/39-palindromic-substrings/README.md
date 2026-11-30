@@ -1,6 +1,6 @@
 # Q39. 647. Palindromic Substrings
 
-[DP index](../README.md) · [Pattern guide](../topics/05-sequences.md) · [Revision notes](../NOTES.md) · [Previous exercise](../38-longest-palindromic-substring/README.md) · [Next exercise](../40-longest-palindromic-subsequence/README.md)
+[DP index](../README.md) · [Open worked solution](solution/README.md) · [Pattern guide](../topics/05-sequences.md) · [Revision notes](../NOTES.md) · [Previous exercise](../38-longest-palindromic-substring/README.md) · [Next exercise](../40-longest-palindromic-subsequence/README.md)
 
 **Difficulty:** Medium · **First phase:** 5 · **Pattern:** Palindrome counting
 
@@ -56,4 +56,4 @@ O(n^2) time; O(n^2) table space or O(1) auxiliary space for expansion. This is a
 
 ## Local practice
 
-Use the [per-problem workflow](../PRACTICE-GUIDE.md#local-go-workflow) to create your own solution module. Record attempts with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template). This exercise supplies a task and hints; it does not contain a completed Go solution.
+After your attempt, open the [worked solution and dry run](solution/README.md), [runnable Go variants](solution/main.go), and [tests](solution/main_test.go). Follow the [local Go workflow](../PRACTICE-GUIDE.md#local-go-workflow) to run the reference or create a separate attempt. Record your own results with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template).

@@ -1,6 +1,6 @@
 # Q41. 72. Edit Distance
 
-[DP index](../README.md) · [Pattern guide](../topics/06-advanced-strings.md) · [Revision notes](../NOTES.md) · [Previous exercise](../40-longest-palindromic-subsequence/README.md) · [Next exercise](../42-distinct-subsequences/README.md)
+[DP index](../README.md) · [Open worked solution](solution/README.md) · [Pattern guide](../topics/06-advanced-strings.md) · [Revision notes](../NOTES.md) · [Previous exercise](../40-longest-palindromic-subsequence/README.md) · [Next exercise](../42-distinct-subsequences/README.md)
 
 **Difficulty:** Medium · **First phase:** 6 · **Pattern:** Prefix operations
 
@@ -56,4 +56,4 @@ O(m*n) time, O(min(m,n)) space for distance only. This is a target for the named
 
 ## Local practice
 
-Use the [per-problem workflow](../PRACTICE-GUIDE.md#local-go-workflow) to create your own solution module. Record attempts with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template). This exercise supplies a task and hints; it does not contain a completed Go solution.
+After your attempt, open the [worked solution and dry run](solution/README.md), [runnable Go variants](solution/main.go), and [tests](solution/main_test.go). Follow the [local Go workflow](../PRACTICE-GUIDE.md#local-go-workflow) to run the reference or create a separate attempt. Record your own results with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template).

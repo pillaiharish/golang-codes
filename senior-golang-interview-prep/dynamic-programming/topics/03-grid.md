@@ -21,11 +21,11 @@ Dungeon Game stores minimum health **on entry** to a cell that permits survival 
 
 ## Exercise index
 
-| Exercise | Problem | Difficulty |
-| --- | --- | --- |
-| Q18 | [62. Unique Paths](../18-unique-paths/README.md) | Medium |
-| Q19 | [63. Unique Paths II](../19-unique-paths-ii/README.md) | Medium |
-| Q20 | [64. Minimum Path Sum](../20-minimum-path-sum/README.md) | Medium |
-| Q21 | [120. Triangle](../21-triangle/README.md) | Medium |
-| Q22 | [221. Maximal Square](../22-maximal-square/README.md) | Medium |
-| Q23 | [174. Dungeon Game](../23-dungeon-game/README.md) | Hard |
+| Exercise | Problem | Difficulty | Worked solution |
+| --- | --- | --- | --- |
+| Q18 | [62. Unique Paths](../18-unique-paths/README.md) | Medium | [Explanation](../18-unique-paths/solution/README.md) · [Code](../18-unique-paths/solution/main.go) |
+| Q19 | [63. Unique Paths II](../19-unique-paths-ii/README.md) | Medium | [Explanation](../19-unique-paths-ii/solution/README.md) · [Code](../19-unique-paths-ii/solution/main.go) |
+| Q20 | [64. Minimum Path Sum](../20-minimum-path-sum/README.md) | Medium | [Explanation](../20-minimum-path-sum/solution/README.md) · [Code](../20-minimum-path-sum/solution/main.go) |
+| Q21 | [120. Triangle](../21-triangle/README.md) | Medium | [Explanation](../21-triangle/solution/README.md) · [Code](../21-triangle/solution/main.go) |
+| Q22 | [221. Maximal Square](../22-maximal-square/README.md) | Medium | [Explanation](../22-maximal-square/solution/README.md) · [Code](../22-maximal-square/solution/main.go) |
+| Q23 | [174. Dungeon Game](../23-dungeon-game/README.md) | Hard | [Explanation](../23-dungeon-game/solution/README.md) · [Code](../23-dungeon-game/solution/main.go) |

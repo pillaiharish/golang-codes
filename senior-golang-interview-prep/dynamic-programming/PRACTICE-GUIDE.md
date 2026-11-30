@@ -42,15 +42,26 @@ The two choices cover every valid solution. Fill prefixes from small to large. T
 
 ## Local Go workflow
 
-Each numbered folder starts with a question and hints. To keep your implementations independent, create a `solution/` subdirectory inside the exercise you are attempting. For Q1, run these commands from the repository root:
+Every numbered exercise now includes a `solution/` module with reference implementations and tests. Attempt the question first, then compare with its worked explanation. For Q1, run from the repository root:
 
 ```sh
-mkdir -p senior-golang-interview-prep/dynamic-programming/1-fibonacci-number/solution
 cd senior-golang-interview-prep/dynamic-programming/1-fibonacci-number/solution
-go mod init example.com/dp/fibonacci
+go run .
+go test ./...
+go vet ./...
 ```
 
-Run `go mod init` once per new solution directory. Write `main.go` with your implementations and a small driver. Add table-driven cases in `main_test.go`, especially cases that would expose a wrong base case, overwritten state or duplicate count. Then run:
+The module is already initialized; do not run `go mod init` inside the reference solution. Use the [solution index](SOLUTIONS.md) to open another exercise. Run `bash verify.sh` from the DP track directory to check all 56 modules.
+
+For an independent implementation, create a sibling `attempt/` directory. Starting inside Q1's `solution/` directory:
+
+```sh
+mkdir -p ../attempt
+cd ../attempt
+go mod init example.com/dp/fibonacci-attempt
+```
+
+Run `go mod init` only once for a new attempt. Write your own `main.go` and meaningful cases in `main_test.go`, then run:
 
 ```sh
 gofmt -w .
@@ -58,7 +69,9 @@ go test ./...
 go run .
 ```
 
-Use distinct names such as `fibRecursive`, `fibMemo`, `fibTable` and `fibRolling` so variants can be compared in one package. Use exhaustive or randomized tiny inputs to compare an optimized algorithm against a simple oracle; do not run exponential recursion on large inputs. Avoid sharing memo storage across separate calls or mutating test inputs between variants without copying them.
+Reference entry points are `solveRecursive`, `solveMemo`, `solveTabulated`, and, where useful, `solveOptimized`. Recursive and memoized variants share the same recurrence helper with caching disabled or enabled; the uncached path does not allocate or write a cache. Each solution explains its final optimization or why a further space reduction is inappropriate.
+
+Compare variants on small inputs, including cases that expose incorrect base cases, overwritten state or duplicate counting. Do not run an exponential recursive baseline on large inputs. Keep caches local to each call, and copy inputs when experimenting with a mutating variant.
 
 ## Problem note template
 

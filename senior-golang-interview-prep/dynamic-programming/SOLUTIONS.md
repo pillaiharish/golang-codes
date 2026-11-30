@@ -1,0 +1,90 @@
+# Dynamic programming worked solutions
+
+[DP index](README.md) · [Practice workflow](PRACTICE-GUIDE.md) · [Progress tracker](NOTES.md)
+
+All 56 exercises have a separate `solution/` directory with a walkthrough, standalone Go module, runnable example and tests. Every module includes recursion, memoization and tabulation. An optimized variant is included when it provides a useful reduction or a simpler proven algorithm; the walkthrough explains when no further DP storage reduction is justified.
+
+## Solution index
+
+| Q | Problem | Walkthrough | Source and tests | Variants |
+| --- | --- | --- | --- | --- |
+| Q1 | [509. Fibonacci Number](1-fibonacci-number/README.md) | [Explanation](1-fibonacci-number/solution/README.md) | [main.go](1-fibonacci-number/solution/main.go) · [Tests](1-fibonacci-number/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q2 | [70. Climbing Stairs](2-climbing-stairs/README.md) | [Explanation](2-climbing-stairs/solution/README.md) | [main.go](2-climbing-stairs/solution/main.go) · [Tests](2-climbing-stairs/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q3 | [746. Min Cost Climbing Stairs](3-min-cost-climbing-stairs/README.md) | [Explanation](3-min-cost-climbing-stairs/solution/README.md) | [main.go](3-min-cost-climbing-stairs/solution/main.go) · [Tests](3-min-cost-climbing-stairs/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q4 | [1137. N-th Tribonacci Number](4-n-th-tribonacci-number/README.md) | [Explanation](4-n-th-tribonacci-number/solution/README.md) | [main.go](4-n-th-tribonacci-number/solution/main.go) · [Tests](4-n-th-tribonacci-number/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q5 | [392. Is Subsequence](5-is-subsequence/README.md) | [Explanation](5-is-subsequence/solution/README.md) | [main.go](5-is-subsequence/solution/main.go) · [Tests](5-is-subsequence/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q6 | [1025. Divisor Game](6-divisor-game/README.md) | [Explanation](6-divisor-game/solution/README.md) | [main.go](6-divisor-game/solution/main.go) · [Tests](6-divisor-game/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q7 | [118. Pascal’s Triangle](7-pascals-triangle/README.md) | [Explanation](7-pascals-triangle/solution/README.md) | [main.go](7-pascals-triangle/solution/main.go) · [Tests](7-pascals-triangle/solution/main_test.go) | Recursive · Memo · Tabulated |
+| Q8 | [338. Counting Bits](8-counting-bits/README.md) | [Explanation](8-counting-bits/solution/README.md) | [main.go](8-counting-bits/solution/main.go) · [Tests](8-counting-bits/solution/main_test.go) | Recursive · Memo · Tabulated |
+| Q9 | [121. Best Time to Buy and Sell Stock](9-best-time-to-buy-and-sell-stock/README.md) | [Explanation](9-best-time-to-buy-and-sell-stock/solution/README.md) | [main.go](9-best-time-to-buy-and-sell-stock/solution/main.go) · [Tests](9-best-time-to-buy-and-sell-stock/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q10 | [198. House Robber](10-house-robber/README.md) | [Explanation](10-house-robber/solution/README.md) | [main.go](10-house-robber/solution/main.go) · [Tests](10-house-robber/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q11 | [213. House Robber II](11-house-robber-ii/README.md) | [Explanation](11-house-robber-ii/solution/README.md) | [main.go](11-house-robber-ii/solution/main.go) · [Tests](11-house-robber-ii/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q12 | [91. Decode Ways](12-decode-ways/README.md) | [Explanation](12-decode-ways/solution/README.md) | [main.go](12-decode-ways/solution/main.go) · [Tests](12-decode-ways/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q13 | [53. Maximum Subarray](13-maximum-subarray/README.md) | [Explanation](13-maximum-subarray/solution/README.md) | [main.go](13-maximum-subarray/solution/main.go) · [Tests](13-maximum-subarray/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q14 | [152. Maximum Product Subarray](14-maximum-product-subarray/README.md) | [Explanation](14-maximum-product-subarray/solution/README.md) | [main.go](14-maximum-product-subarray/solution/main.go) · [Tests](14-maximum-product-subarray/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q15 | [740. Delete and Earn](15-delete-and-earn/README.md) | [Explanation](15-delete-and-earn/solution/README.md) | [main.go](15-delete-and-earn/solution/main.go) · [Tests](15-delete-and-earn/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q16 | [343. Integer Break](16-integer-break/README.md) | [Explanation](16-integer-break/solution/README.md) | [main.go](16-integer-break/solution/main.go) · [Tests](16-integer-break/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q17 | [279. Perfect Squares](17-perfect-squares/README.md) | [Explanation](17-perfect-squares/solution/README.md) | [main.go](17-perfect-squares/solution/main.go) · [Tests](17-perfect-squares/solution/main_test.go) | Recursive · Memo · Tabulated |
+| Q18 | [62. Unique Paths](18-unique-paths/README.md) | [Explanation](18-unique-paths/solution/README.md) | [main.go](18-unique-paths/solution/main.go) · [Tests](18-unique-paths/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q19 | [63. Unique Paths II](19-unique-paths-ii/README.md) | [Explanation](19-unique-paths-ii/solution/README.md) | [main.go](19-unique-paths-ii/solution/main.go) · [Tests](19-unique-paths-ii/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q20 | [64. Minimum Path Sum](20-minimum-path-sum/README.md) | [Explanation](20-minimum-path-sum/solution/README.md) | [main.go](20-minimum-path-sum/solution/main.go) · [Tests](20-minimum-path-sum/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q21 | [120. Triangle](21-triangle/README.md) | [Explanation](21-triangle/solution/README.md) | [main.go](21-triangle/solution/main.go) · [Tests](21-triangle/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q22 | [221. Maximal Square](22-maximal-square/README.md) | [Explanation](22-maximal-square/solution/README.md) | [main.go](22-maximal-square/solution/main.go) · [Tests](22-maximal-square/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q23 | [174. Dungeon Game](23-dungeon-game/README.md) | [Explanation](23-dungeon-game/solution/README.md) | [main.go](23-dungeon-game/solution/main.go) · [Tests](23-dungeon-game/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q24 | [322. Coin Change](24-coin-change/README.md) | [Explanation](24-coin-change/solution/README.md) | [main.go](24-coin-change/solution/main.go) · [Tests](24-coin-change/solution/main_test.go) | Recursive · Memo · Tabulated |
+| Q25 | [518. Coin Change II](25-coin-change-ii/README.md) | [Explanation](25-coin-change-ii/solution/README.md) | [main.go](25-coin-change-ii/solution/main.go) · [Tests](25-coin-change-ii/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q26 | [416. Partition Equal Subset Sum](26-partition-equal-subset-sum/README.md) | [Explanation](26-partition-equal-subset-sum/solution/README.md) | [main.go](26-partition-equal-subset-sum/solution/main.go) · [Tests](26-partition-equal-subset-sum/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q27 | [494. Target Sum](27-target-sum/README.md) | [Explanation](27-target-sum/solution/README.md) | [main.go](27-target-sum/solution/main.go) · [Tests](27-target-sum/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q28 | [377. Combination Sum IV](28-combination-sum-iv/README.md) | [Explanation](28-combination-sum-iv/solution/README.md) | [main.go](28-combination-sum-iv/solution/main.go) · [Tests](28-combination-sum-iv/solution/main_test.go) | Recursive · Memo · Tabulated |
+| Q29 | [474. Ones and Zeroes](29-ones-and-zeroes/README.md) | [Explanation](29-ones-and-zeroes/solution/README.md) | [main.go](29-ones-and-zeroes/solution/main.go) · [Tests](29-ones-and-zeroes/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q30 | [1049. Last Stone Weight II](30-last-stone-weight-ii/README.md) | [Explanation](30-last-stone-weight-ii/solution/README.md) | [main.go](30-last-stone-weight-ii/solution/main.go) · [Tests](30-last-stone-weight-ii/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q31 | [139. Word Break](31-word-break/README.md) | [Explanation](31-word-break/solution/README.md) | [main.go](31-word-break/solution/main.go) · [Tests](31-word-break/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q32 | [300. Longest Increasing Subsequence](32-longest-increasing-subsequence/README.md) | [Explanation](32-longest-increasing-subsequence/solution/README.md) | [main.go](32-longest-increasing-subsequence/solution/main.go) · [Tests](32-longest-increasing-subsequence/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q33 | [673. Number of Longest Increasing Subsequence](33-number-of-longest-increasing-subsequence/README.md) | [Explanation](33-number-of-longest-increasing-subsequence/solution/README.md) | [main.go](33-number-of-longest-increasing-subsequence/solution/main.go) · [Tests](33-number-of-longest-increasing-subsequence/solution/main_test.go) | Recursive · Memo · Tabulated |
+| Q34 | [1143. Longest Common Subsequence](34-longest-common-subsequence/README.md) | [Explanation](34-longest-common-subsequence/solution/README.md) | [main.go](34-longest-common-subsequence/solution/main.go) · [Tests](34-longest-common-subsequence/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q35 | [583. Delete Operation for Two Strings](35-delete-operation-for-two-strings/README.md) | [Explanation](35-delete-operation-for-two-strings/solution/README.md) | [main.go](35-delete-operation-for-two-strings/solution/main.go) · [Tests](35-delete-operation-for-two-strings/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q36 | [712. Minimum ASCII Delete Sum for Two Strings](36-minimum-ascii-delete-sum-for-two-strings/README.md) | [Explanation](36-minimum-ascii-delete-sum-for-two-strings/solution/README.md) | [main.go](36-minimum-ascii-delete-sum-for-two-strings/solution/main.go) · [Tests](36-minimum-ascii-delete-sum-for-two-strings/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q37 | [1035. Uncrossed Lines](37-uncrossed-lines/README.md) | [Explanation](37-uncrossed-lines/solution/README.md) | [main.go](37-uncrossed-lines/solution/main.go) · [Tests](37-uncrossed-lines/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q38 | [5. Longest Palindromic Substring](38-longest-palindromic-substring/README.md) | [Explanation](38-longest-palindromic-substring/solution/README.md) | [main.go](38-longest-palindromic-substring/solution/main.go) · [Tests](38-longest-palindromic-substring/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q39 | [647. Palindromic Substrings](39-palindromic-substrings/README.md) | [Explanation](39-palindromic-substrings/solution/README.md) | [main.go](39-palindromic-substrings/solution/main.go) · [Tests](39-palindromic-substrings/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q40 | [516. Longest Palindromic Subsequence](40-longest-palindromic-subsequence/README.md) | [Explanation](40-longest-palindromic-subsequence/solution/README.md) | [main.go](40-longest-palindromic-subsequence/solution/main.go) · [Tests](40-longest-palindromic-subsequence/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q41 | [72. Edit Distance](41-edit-distance/README.md) | [Explanation](41-edit-distance/solution/README.md) | [main.go](41-edit-distance/solution/main.go) · [Tests](41-edit-distance/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q42 | [115. Distinct Subsequences](42-distinct-subsequences/README.md) | [Explanation](42-distinct-subsequences/solution/README.md) | [main.go](42-distinct-subsequences/solution/main.go) · [Tests](42-distinct-subsequences/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q43 | [97. Interleaving String](43-interleaving-string/README.md) | [Explanation](43-interleaving-string/solution/README.md) | [main.go](43-interleaving-string/solution/main.go) · [Tests](43-interleaving-string/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q44 | [10. Regular Expression Matching](44-regular-expression-matching/README.md) | [Explanation](44-regular-expression-matching/solution/README.md) | [main.go](44-regular-expression-matching/solution/main.go) · [Tests](44-regular-expression-matching/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q45 | [44. Wildcard Matching](45-wildcard-matching/README.md) | [Explanation](45-wildcard-matching/solution/README.md) | [main.go](45-wildcard-matching/solution/main.go) · [Tests](45-wildcard-matching/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q46 | [122. Best Time to Buy and Sell Stock II](46-best-time-to-buy-and-sell-stock-ii/README.md) | [Explanation](46-best-time-to-buy-and-sell-stock-ii/solution/README.md) | [main.go](46-best-time-to-buy-and-sell-stock-ii/solution/main.go) · [Tests](46-best-time-to-buy-and-sell-stock-ii/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q47 | [309. Best Time to Buy and Sell Stock with Cooldown](47-best-time-to-buy-and-sell-stock-with-cooldown/README.md) | [Explanation](47-best-time-to-buy-and-sell-stock-with-cooldown/solution/README.md) | [main.go](47-best-time-to-buy-and-sell-stock-with-cooldown/solution/main.go) · [Tests](47-best-time-to-buy-and-sell-stock-with-cooldown/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q48 | [714. Best Time to Buy and Sell Stock with Transaction Fee](48-best-time-to-buy-and-sell-stock-with-transaction-fee/README.md) | [Explanation](48-best-time-to-buy-and-sell-stock-with-transaction-fee/solution/README.md) | [main.go](48-best-time-to-buy-and-sell-stock-with-transaction-fee/solution/main.go) · [Tests](48-best-time-to-buy-and-sell-stock-with-transaction-fee/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q49 | [123. Best Time to Buy and Sell Stock III](49-best-time-to-buy-and-sell-stock-iii/README.md) | [Explanation](49-best-time-to-buy-and-sell-stock-iii/solution/README.md) | [main.go](49-best-time-to-buy-and-sell-stock-iii/solution/main.go) · [Tests](49-best-time-to-buy-and-sell-stock-iii/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q50 | [188. Best Time to Buy and Sell Stock IV](50-best-time-to-buy-and-sell-stock-iv/README.md) | [Explanation](50-best-time-to-buy-and-sell-stock-iv/solution/README.md) | [main.go](50-best-time-to-buy-and-sell-stock-iv/solution/main.go) · [Tests](50-best-time-to-buy-and-sell-stock-iv/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q51 | [32. Longest Valid Parentheses](51-longest-valid-parentheses/README.md) | [Explanation](51-longest-valid-parentheses/solution/README.md) | [main.go](51-longest-valid-parentheses/solution/main.go) · [Tests](51-longest-valid-parentheses/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q52 | [132. Palindrome Partitioning II](52-palindrome-partitioning-ii/README.md) | [Explanation](52-palindrome-partitioning-ii/solution/README.md) | [main.go](52-palindrome-partitioning-ii/solution/main.go) · [Tests](52-palindrome-partitioning-ii/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q53 | [329. Longest Increasing Path in a Matrix](53-longest-increasing-path-in-a-matrix/README.md) | [Explanation](53-longest-increasing-path-in-a-matrix/solution/README.md) | [main.go](53-longest-increasing-path-in-a-matrix/solution/main.go) · [Tests](53-longest-increasing-path-in-a-matrix/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q54 | [354. Russian Doll Envelopes](54-russian-doll-envelopes/README.md) | [Explanation](54-russian-doll-envelopes/solution/README.md) | [main.go](54-russian-doll-envelopes/solution/main.go) · [Tests](54-russian-doll-envelopes/solution/main_test.go) | Recursive · Memo · Tabulated · Optimized |
+| Q55 | [312. Burst Balloons](55-burst-balloons/README.md) | [Explanation](55-burst-balloons/solution/README.md) | [main.go](55-burst-balloons/solution/main.go) · [Tests](55-burst-balloons/solution/main_test.go) | Recursive · Memo · Tabulated |
+| Q56 | [1235. Maximum Profit in Job Scheduling](56-maximum-profit-in-job-scheduling/README.md) | [Explanation](56-maximum-profit-in-job-scheduling/solution/README.md) | [main.go](56-maximum-profit-in-job-scheduling/solution/main.go) · [Tests](56-maximum-profit-in-job-scheduling/solution/main_test.go) | Recursive · Memo · Tabulated |
+
+## Run one solution
+
+From its `solution/` directory:
+
+```sh
+go run .
+go test ./...
+go vet ./...
+```
+
+Each module uses only the standard library and declares Go 1.20 as its minimum language version. The examples avoid the newer built-in min/max functions. A Go toolchain is required; no module downloads are needed for third-party packages.
+
+## Verify the whole track
+
+From `senior-golang-interview-prep/dynamic-programming/`:
+
+```sh
+bash verify.sh
+```
+
+The [verification script](verify.sh) checks that every numbered exercise has its explanation, module, code and tests; rejects unformatted Go files; and runs tests, vet and the example program in each independent module. To use a toolchain outside PATH, set `DP_GO_BIN` and `DP_GOFMT_BIN` to its executable paths.
+
+Uncached recursion is intended for the small demonstration inputs. For large constraints, use the appropriate memoized, tabulated or optimized entry point. See each complexity table before increasing a test size. Reference solutions remain separate from personal completion status in [NOTES.md](NOTES.md).

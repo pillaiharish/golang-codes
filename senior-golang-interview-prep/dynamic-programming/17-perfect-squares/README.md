@@ -1,6 +1,6 @@
 # Q17. 279. Perfect Squares
 
-[DP index](../README.md) · [Pattern guide](../topics/02-one-dimensional.md) · [Revision notes](../NOTES.md) · [Previous exercise](../16-integer-break/README.md) · [Next exercise](../18-unique-paths/README.md)
+[DP index](../README.md) · [Open worked solution](solution/README.md) · [Pattern guide](../topics/02-one-dimensional.md) · [Revision notes](../NOTES.md) · [Previous exercise](../16-integer-break/README.md) · [Next exercise](../18-unique-paths/README.md)
 
 **Difficulty:** Medium · **First phase:** 2 · **Pattern:** Unbounded minimum count
 
@@ -56,4 +56,4 @@ O(n*sqrt(n)) time, O(n) space. This is a target for the named approach, not evid
 
 ## Local practice
 
-Use the [per-problem workflow](../PRACTICE-GUIDE.md#local-go-workflow) to create your own solution module. Record attempts with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template). This exercise supplies a task and hints; it does not contain a completed Go solution.
+After your attempt, open the [worked solution and dry run](solution/README.md), [runnable Go variants](solution/main.go), and [tests](solution/main_test.go). Follow the [local Go workflow](../PRACTICE-GUIDE.md#local-go-workflow) to run the reference or create a separate attempt. Record your own results with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template).

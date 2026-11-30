@@ -1,6 +1,6 @@
 # Q23. 174. Dungeon Game
 
-[DP index](../README.md) · [Pattern guide](../topics/03-grid.md) · [Revision notes](../NOTES.md) · [Previous exercise](../22-maximal-square/README.md) · [Next exercise](../24-coin-change/README.md)
+[DP index](../README.md) · [Open worked solution](solution/README.md) · [Pattern guide](../topics/03-grid.md) · [Revision notes](../NOTES.md) · [Previous exercise](../22-maximal-square/README.md) · [Next exercise](../24-coin-change/README.md)
 
 **Difficulty:** Hard · **First phase:** 3 · **Pattern:** Reverse grid DP
 
@@ -56,4 +56,4 @@ O(m*n) time, O(n) optimized auxiliary space. This is a target for the named appr
 
 ## Local practice
 
-Use the [per-problem workflow](../PRACTICE-GUIDE.md#local-go-workflow) to create your own solution module. Record attempts with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template). This exercise supplies a task and hints; it does not contain a completed Go solution.
+After your attempt, open the [worked solution and dry run](solution/README.md), [runnable Go variants](solution/main.go), and [tests](solution/main_test.go). Follow the [local Go workflow](../PRACTICE-GUIDE.md#local-go-workflow) to run the reference or create a separate attempt. Record your own results with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template).

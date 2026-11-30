@@ -1,6 +1,6 @@
 # Q35. 583. Delete Operation for Two Strings
 
-[DP index](../README.md) · [Pattern guide](../topics/05-sequences.md) · [Revision notes](../NOTES.md) · [Previous exercise](../34-longest-common-subsequence/README.md) · [Next exercise](../36-minimum-ascii-delete-sum-for-two-strings/README.md)
+[DP index](../README.md) · [Open worked solution](solution/README.md) · [Pattern guide](../topics/05-sequences.md) · [Revision notes](../NOTES.md) · [Previous exercise](../34-longest-common-subsequence/README.md) · [Next exercise](../36-minimum-ascii-delete-sum-for-two-strings/README.md)
 
 **Difficulty:** Medium · **First phase:** 5 · **Pattern:** LCS-derived deletion cost
 
@@ -56,4 +56,4 @@ O(m*n) time, O(min(m,n)) optimized auxiliary space. This is a target for the nam
 
 ## Local practice
 
-Use the [per-problem workflow](../PRACTICE-GUIDE.md#local-go-workflow) to create your own solution module. Record attempts with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template). This exercise supplies a task and hints; it does not contain a completed Go solution.
+After your attempt, open the [worked solution and dry run](solution/README.md), [runnable Go variants](solution/main.go), and [tests](solution/main_test.go). Follow the [local Go workflow](../PRACTICE-GUIDE.md#local-go-workflow) to run the reference or create a separate attempt. Record your own results with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template).

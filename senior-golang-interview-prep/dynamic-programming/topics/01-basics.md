@@ -19,14 +19,14 @@ Counting Bits uses a smaller binary state. Divisor Game asks whether any move le
 
 ## Exercise index
 
-| Exercise | Problem | Difficulty |
-| --- | --- | --- |
-| Q1 | [509. Fibonacci Number](../1-fibonacci-number/README.md) | Easy |
-| Q2 | [70. Climbing Stairs](../2-climbing-stairs/README.md) | Easy |
-| Q3 | [746. Min Cost Climbing Stairs](../3-min-cost-climbing-stairs/README.md) | Easy |
-| Q4 | [1137. N-th Tribonacci Number](../4-n-th-tribonacci-number/README.md) | Easy |
-| Q5 | [392. Is Subsequence](../5-is-subsequence/README.md) | Easy |
-| Q6 | [1025. Divisor Game](../6-divisor-game/README.md) | Easy |
-| Q7 | [118. Pascal’s Triangle](../7-pascals-triangle/README.md) | Easy |
-| Q8 | [338. Counting Bits](../8-counting-bits/README.md) | Easy |
-| Q9 | [121. Best Time to Buy and Sell Stock](../9-best-time-to-buy-and-sell-stock/README.md) | Easy |
+| Exercise | Problem | Difficulty | Worked solution |
+| --- | --- | --- | --- |
+| Q1 | [509. Fibonacci Number](../1-fibonacci-number/README.md) | Easy | [Explanation](../1-fibonacci-number/solution/README.md) · [Code](../1-fibonacci-number/solution/main.go) |
+| Q2 | [70. Climbing Stairs](../2-climbing-stairs/README.md) | Easy | [Explanation](../2-climbing-stairs/solution/README.md) · [Code](../2-climbing-stairs/solution/main.go) |
+| Q3 | [746. Min Cost Climbing Stairs](../3-min-cost-climbing-stairs/README.md) | Easy | [Explanation](../3-min-cost-climbing-stairs/solution/README.md) · [Code](../3-min-cost-climbing-stairs/solution/main.go) |
+| Q4 | [1137. N-th Tribonacci Number](../4-n-th-tribonacci-number/README.md) | Easy | [Explanation](../4-n-th-tribonacci-number/solution/README.md) · [Code](../4-n-th-tribonacci-number/solution/main.go) |
+| Q5 | [392. Is Subsequence](../5-is-subsequence/README.md) | Easy | [Explanation](../5-is-subsequence/solution/README.md) · [Code](../5-is-subsequence/solution/main.go) |
+| Q6 | [1025. Divisor Game](../6-divisor-game/README.md) | Easy | [Explanation](../6-divisor-game/solution/README.md) · [Code](../6-divisor-game/solution/main.go) |
+| Q7 | [118. Pascal’s Triangle](../7-pascals-triangle/README.md) | Easy | [Explanation](../7-pascals-triangle/solution/README.md) · [Code](../7-pascals-triangle/solution/main.go) |
+| Q8 | [338. Counting Bits](../8-counting-bits/README.md) | Easy | [Explanation](../8-counting-bits/solution/README.md) · [Code](../8-counting-bits/solution/main.go) |
+| Q9 | [121. Best Time to Buy and Sell Stock](../9-best-time-to-buy-and-sell-stock/README.md) | Easy | [Explanation](../9-best-time-to-buy-and-sell-stock/solution/README.md) · [Code](../9-best-time-to-buy-and-sell-stock/solution/main.go) |

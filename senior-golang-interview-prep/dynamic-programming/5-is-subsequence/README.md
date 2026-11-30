@@ -1,6 +1,6 @@
 # Q5. 392. Is Subsequence
 
-[DP index](../README.md) · [Pattern guide](../topics/01-basics.md) · [Revision notes](../NOTES.md) · [Previous exercise](../4-n-th-tribonacci-number/README.md) · [Next exercise](../6-divisor-game/README.md)
+[DP index](../README.md) · [Open worked solution](solution/README.md) · [Pattern guide](../topics/01-basics.md) · [Revision notes](../NOTES.md) · [Previous exercise](../4-n-th-tribonacci-number/README.md) · [Next exercise](../6-divisor-game/README.md)
 
 **Difficulty:** Easy · **First phase:** 1 · **Pattern:** Subsequence recognition
 
@@ -56,4 +56,4 @@ O(len(t)) two-pointer time, O(1) auxiliary space; prefix DP takes O(len(s)*len(t
 
 ## Local practice
 
-Use the [per-problem workflow](../PRACTICE-GUIDE.md#local-go-workflow) to create your own solution module. Record attempts with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template). This exercise supplies a task and hints; it does not contain a completed Go solution.
+After your attempt, open the [worked solution and dry run](solution/README.md), [runnable Go variants](solution/main.go), and [tests](solution/main_test.go). Follow the [local Go workflow](../PRACTICE-GUIDE.md#local-go-workflow) to run the reference or create a separate attempt. Record your own results with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template).
