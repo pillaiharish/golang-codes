@@ -1,31 +1,24 @@
-# Q51. 32. Longest Valid Parentheses — worked solution
+# Q51. 32. Longest Valid Parentheses — simple progression
 
-[Question](../README.md) · [DP index](../../README.md) · [All solutions](../../SOLUTIONS.md) · [Go source](main.go) · [Tests](main_test.go) · [Revision notes](../../NOTES.md)
-
-## Problem and input contract
+[Question](../README.md) · [All solutions](../../SOLUTIONS.md) · [Step-by-step trace](TRACE.md) · [Tests](main_test.go)
 
 Return the length of the longest contiguous well-formed parentheses substring.
 
-[Official statement and constraints](https://leetcode.com/problems/longest-valid-parentheses/). The reference API uses `(s string) → int`. Unless an extension is explicitly described below, use inputs within the statement’s constraints. All variants preserve their input.
+Read and write one version at a time: **recursion → memoization → tabulation → optimization**. The numbered files are separate implementations. `main.go` only runs the same example through them.
 
-## State, recurrence and correctness
+## Understand the state first
 
-ending(i) is the length of the valid suffix ending at i, and it is zero for an opening parenthesis. For a closing parenthesis, first skip over the preceding valid suffix. The character immediately before that block must be an opening parenthesis to match the current close. If it is, add two plus the preceding block length and any connected valid suffix before the opening. The optimized two-pass scan counts openings and closings, resetting when the unmatched side makes the current direction impossible. A reverse scan catches valid suffixes hidden by excess openings in the forward scan.
+| State | Meaning |
+| --- | --- |
+| What to remember | ending(index): length of the valid suffix ending here |
+| Choice / recurrence | For a closing bracket, jump over the previous valid block and look for its opening bracket |
+| Base case | Opening bracket or past the left edge gives 0 |
 
-**Recurrence to connect with the exercise:** For each closing parenthesis, locate its candidate opening bracket using the preceding valid suffix length, then add the preceding connected block if present.
+## Small example
 
-## From recursion to tabulation
-
-The [source](main.go) exposes separate entry points so you can compare approaches directly:
-
-- `solveRecursive` runs the uncached recurrence on small inputs.
-- `solveMemo` runs that recurrence with a cache local to one call. A comma-ok lookup distinguishes zero/false answers from missing states.
-- `solveTabulated` fills the dependencies explicitly without recursion.
-- `solveOptimized` applies the storage reduction or proven alternative described below.
-
-The recursive and memoized entry points share the same recurrence helper with a `cached` flag. When false, the map stays nil and no writes occur; when true, answers are saved. Sharing the recurrence makes the effect of caching visible without duplicating the algorithm. Recursion is a learning baseline and can be too slow or too deep for large inputs.
-
-## Dry run
+```go
+solveRecursive("()(())") // 6
+```
 
 | Index in "()(())" | Character | Valid suffix length |
 | --- | --- | --- |
@@ -35,24 +28,198 @@ The recursive and memoized entry points share the same recurrence helper with a 
 | 4 | ) | 2 |
 | 5 | ) | 2+2+2=6 |
 
-## Complexity by implementation
+Use the [execution trace](TRACE.md) to follow this module’s actual demo input through each version. The table above explains the central recurrence.
 
-| Entry point | Time | Additional storage, including recursion |
-| --- | --- | --- |
-| `solveRecursive` | O(n^2) | O(n) stack |
-| `solveMemo` | O(n) | O(n) |
-| `solveTabulated` | O(n) | O(n) |
-| `solveOptimized` | O(n) | O(1) |
+## 1. Simple recursion
 
-Where not defined otherwise, n is input length; m and n are the two string/grid dimensions, r is the number of triangle rows, and k is the number of choices/items. Bounds are worst-case unless stated. Returned output is listed explicitly where it dominates storage; input storage is excluded. Map operations assume expected constant time, with string hashing called out when it matters.
+Start with the base case, then write the choices from the state table. Do not add a cache yet. Follow a single branch to its base case before tracing the other branches.
 
-## Optimization, edge cases and Go details
+[Open 01-recursion.go](01-recursion.go) · [Trace this version](TRACE.md#recursive)
+
+```go
+package main
+
+func solveRecursive(s string) int {
+	best := 0
+	for index := range s {
+		best = maxInt(best, recurse(s, index))
+	}
+	return best
+}
+
+func recurse(s string, index int) int {
+	if index < 0 || s[index] == '(' {
+		return 0
+	}
+	previous := recurse(s, index-1)
+	opening := index - previous - 1
+	answer := 0
+	if opening >= 0 && s[opening] == '(' {
+		answer = previous + 2 + recurse(s, opening-1)
+	}
+	return answer
+}
+```
+
+**Time:** O(n^2). **Space:** O(n) stack.
+
+## 2. Add memoization
+
+Keep the same recursive choices. Before solving a state, check its saved answer; after solving it, store the result. The memo starts at `-1`; valid stored answers here are nonnegative, so zero remains a valid cached answer.
+
+[Open 02-memoization.go](02-memoization.go) · [Trace this version](TRACE.md#memo)
+
+```go
+package main
+
+func solveMemo(s string) int {
+	memo := make([]int, len(s))
+	for position := range memo {
+		memo[position] = -1
+	}
+	best := 0
+	for index := range s {
+		best = maxInt(best, memoHelper(s, index, memo))
+	}
+	return best
+}
+
+func memoHelper(s string, index int, memo []int) int {
+	if index < 0 || s[index] == '(' {
+		return 0
+	}
+	if memo[index] != -1 {
+		return memo[index]
+	}
+	previous := memoHelper(s, index-1, memo)
+	opening := index - previous - 1
+	answer := 0
+	if opening >= 0 && s[opening] == '(' {
+		answer = previous + 2 + memoHelper(s, opening-1, memo)
+	}
+	memo[index] = answer
+	return answer
+}
+```
+
+**Time:** O(n). **Space:** O(n).
+
+## 3. Build a table
+
+Scan left to right, joining the matched pair, its inside block, and any valid block just before the opening. Replace recursive calls with already-filled entries.
+
+[Open 03-tabulation.go](03-tabulation.go) · [Trace this version](TRACE.md#tabulated)
+
+```go
+package main
+
+func solveTabulated(s string) int {
+	dp := make([]int, len(s))
+	best := 0
+	for index := 0; index < len(s); index++ {
+		if s[index] != ')' {
+			continue
+		}
+		previous := 0
+		if index > 0 {
+			previous = dp[index-1]
+		}
+		opening := index - previous - 1
+		if opening >= 0 && s[opening] == '(' {
+			dp[index] = previous + 2
+			if opening > 0 {
+				dp[index] += dp[opening-1]
+			}
+			best = maxInt(best, dp[index])
+		}
+	}
+	return best
+}
+```
+
+**Time:** O(n). **Space:** O(n).
+
+## 4. Reduce space or use a simpler alternative
 
 The counter optimization is a different invariant, not a rolling version of the suffix table. Forward-only counting misses the inner pair in "(()"; reverse-only has the symmetric limitation.
 
-The [table-driven tests](main_test.go) run every included approach against expected answers and check that inputs are unchanged. They cover the representative and boundary cases listed in the test fixtures. Extra tests, where present, target an algorithm-specific invariant or a larger case without invoking the expensive recursive baseline.
+[Open 04-optimized.go](04-optimized.go) · [Trace this version](TRACE.md#optimized)
 
-## Run and experiment
+```go
+package main
+
+func solveOptimized(s string) int {
+	best, left, right := 0, 0, 0
+	for index := 0; index < len(s); index++ {
+		if s[index] == '(' {
+			left++
+		} else {
+			right++
+		}
+		if left == right {
+			best = maxInt(best, left+right)
+		} else if right > left {
+			left, right = 0, 0
+		}
+	}
+	left, right = 0, 0
+	for index := len(s) - 1; index >= 0; index-- {
+		if s[index] == '(' {
+			left++
+		} else {
+			right++
+		}
+		if left == right {
+			best = maxInt(best, left+right)
+		} else if left > right {
+			left, right = 0, 0
+		}
+	}
+	return best
+}
+```
+
+**Time:** O(n). **Space:** O(1).
+
+## Small helpers used above
+
+These are plain helpers for comparison or problem-specific preparation. Recursive and memoized versions have their own recurrence functions.
+
+[helpers.go](helpers.go)
+
+```go
+package main
+
+func maxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
+}
+```
+
+## Why the recurrence works
+
+ending(i) is the length of the valid suffix ending at i, and it is zero for an opening parenthesis. For a closing parenthesis, first skip over the preceding valid suffix. The character immediately before that block must be an opening parenthesis to match the current close. If it is, add two plus the preceding block length and any connected valid suffix before the opening. The optimized two-pass scan counts openings and closings, resetting when the unmatched side makes the current direction impossible. A reverse scan catches valid suffixes hidden by excess openings in the forward scan.
+
+## Compare the versions
+
+| Version | Time | Space, including recursion |
+| --- | --- | --- |
+| Recursive | O(n^2) | O(n) stack |
+| Memo | O(n) | O(n) |
+| Tabulated | O(n) | O(n) |
+| Optimized | O(n) | O(1) |
+
+Unless stated otherwise, n is input length; m/n are the two string or grid dimensions. Other symbols are defined in the problem-specific notes below. Space excludes input; output is called out when it dominates. Big-integer bounds count arithmetic operations/cells; their bit length adds cost.
+
+## Edge cases and implementation notes
+
+The counter optimization is a different invariant, not a rolling version of the suffix table. Forward-only counting misses the inner pair in "(()"; reverse-only has the symmetric limitation.
+
+Use inputs within the [official statement](https://leetcode.com/problems/longest-valid-parentheses/) unless an extension is described here. All versions preserve input. String indexing uses bytes for the stated ASCII constraints. The small recursive demo is for learning; check its complexity before trying large inputs.
+
+## Run, trace, then rewrite
 
 From this `solution/` directory:
 
@@ -62,14 +229,8 @@ go test ./...
 go vet ./...
 ```
 
-`main` prints each included variant’s result for the same small example. For all 56 modules, run `bash verify.sh` from the [DP track directory](../../README.md). Only the standard library is used; there are no third-party dependencies.
+Use `go run .` to include the numbered source files and helpers. Read the [trace](TRACE.md), cover the code, and rebuild each version yourself. When adapting to LeetCode, rename the chosen `solve...` entry point to the required signature and include its helper functions/imports. Do not paste multiple `package main` lines into one file.
 
-## Interview follow-ups
+The [tests](main_test.go) compare every version with expected answers and check input preservation. `bash verify.sh` from the [DP directory](../../README.md) verifies all 56 modules. Go 1.20 or later is supported; only standard-library packages are used.
 
-- How can a valid block ending before a matching opening bracket be joined?
-- Explain why each base case has its chosen value rather than the default zero value.
-- Point to the exact code that enforces evaluation order or prevents invalid choices.
-- Change one input constraint and explain which part of the state or numeric representation must change.
-- Rebuild the solution without opening this page, then record the attempt in [NOTES.md](../../NOTES.md).
-
-Reference code is available for comparison; it does not mark the exercise mastered.
+**Explain aloud:** How can a valid block ending before a matching opening bracket be joined? Then state the base case, dependency order, and time/space cost. Record your own attempt in [NOTES.md](../../NOTES.md).

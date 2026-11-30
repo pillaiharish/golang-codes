@@ -1,89 +1,10 @@
 package main
 
-import (
-	"fmt"
-)
-
-// Each module is independent. Run go run . or go test ./... here.
-// The uncached recursive baseline is intentionally limited to small examples.
-
-const negInf = -1 << 30
-
-func topDown(prices []int, cached bool) int {
-	var memo map[[2]int]int
-	if cached {
-		memo = make(map[[2]int]int)
-	}
-	var visit func(int, int) int
-	visit = func(day, holding int) int {
-		if day == len(prices) {
-			if holding == 1 {
-				return negInf
-			}
-			return 0
-		}
-		key := [2]int{day, holding}
-		if v, ok := memo[key]; ok {
-			return v
-		}
-		best := visit(day+1, holding)
-		if holding == 1 {
-			best = maxInt(best, prices[day]-0+visit(day+1, 0))
-		} else {
-			next := visit(day+1, 1)
-			if next != negInf {
-				best = maxInt(best, -prices[day]+next)
-			}
-		}
-		if cached {
-			memo[key] = best
-		}
-		return best
-	}
-	return visit(0, 0)
-}
-func solveRecursive(prices []int) int { return topDown(prices, false) }
-func solveMemo(prices []int) int      { return topDown(prices, true) }
-func solveTabulated(prices []int) int {
-	n := len(prices)
-	dp := make([][2]int, n+1)
-	dp[n][1] = negInf
-	for day := n - 1; day >= 0; day-- {
-		dp[day][0] = dp[day+1][0]
-		if dp[day+1][1] != negInf {
-			dp[day][0] = maxInt(dp[day][0], -prices[day]+dp[day+1][1])
-		}
-		dp[day][1] = maxInt(dp[day+1][1], prices[day]-0+dp[day+1][0])
-	}
-	return dp[0][0]
-}
-func solveOptimized(prices []int) int {
-	if len(prices) == 0 {
-		return 0
-	}
-	cash, hold := 0, -prices[0]
-	for _, price := range prices[1:] {
-		cash, hold = maxInt(cash, hold+price-0), maxInt(hold, cash-price)
-	}
-	return cash
-}
-
-func maxInt(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
-}
-func minInt(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
-}
+import "fmt"
 
 func main() {
-	fmt.Printf("Recursive: %v\n", solveRecursive([]int{1, 3, 2, 5}))
-	fmt.Printf("Memo: %v\n", solveMemo([]int{1, 3, 2, 5}))
-	fmt.Printf("Tabulated: %v\n", solveTabulated([]int{1, 3, 2, 5}))
-	fmt.Printf("Optimized: %v\n", solveOptimized([]int{1, 3, 2, 5}))
+	fmt.Println("Recursive:", solveRecursive([]int{1, 3, 2, 5}))
+	fmt.Println("Memo:", solveMemo([]int{1, 3, 2, 5}))
+	fmt.Println("Tabulated:", solveTabulated([]int{1, 3, 2, 5}))
+	fmt.Println("Optimized:", solveOptimized([]int{1, 3, 2, 5}))
 }

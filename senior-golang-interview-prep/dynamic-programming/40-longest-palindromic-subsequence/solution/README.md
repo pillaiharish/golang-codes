@@ -1,31 +1,24 @@
-# Q40. 516. Longest Palindromic Subsequence — worked solution
+# Q40. 516. Longest Palindromic Subsequence — simple progression
 
-[Question](../README.md) · [DP index](../../README.md) · [All solutions](../../SOLUTIONS.md) · [Go source](main.go) · [Tests](main_test.go) · [Revision notes](../../NOTES.md)
-
-## Problem and input contract
+[Question](../README.md) · [All solutions](../../SOLUTIONS.md) · [Step-by-step trace](TRACE.md) · [Tests](main_test.go)
 
 Return the length of the longest palindromic subsequence, allowing skipped positions.
 
-[Official statement and constraints](https://leetcode.com/problems/longest-palindromic-subsequence/). The reference API uses `(s string) → int`. Unless an extension is explicitly described below, use inputs within the statement’s constraints. All variants preserve their input.
+Read and write one version at a time: **recursion → memoization → tabulation → optimization**. The numbered files are separate implementations. `main.go` only runs the same example through them.
 
-## State, recurrence and correctness
+## Understand the state first
 
-best(l,r) is the longest palindromic subsequence within an inclusive interval. Equal endpoints can surround an optimal interior subsequence, adding two. If they differ, a palindrome must omit at least one endpoint; take the better omission. Empty intervals have length zero and singletons length one. Unlike substring DP, mismatched endpoints do not invalidate the whole interval because positions may be skipped.
+| State | Meaning |
+| --- | --- |
+| What to remember | best(left,right): longest palindromic subsequence in this interval |
+| Choice / recurrence | Equal endpoints: 2+interior; otherwise max(skip left,skip right) |
+| Base case | Empty interval gives 0; one character gives 1 |
 
-**Recurrence to connect with the exercise:** Equal endpoints contribute 2 plus the interior; otherwise take max(skip left,skip right). Singletons have length 1, empty intervals 0.
+## Small example
 
-## From recursion to tabulation
-
-The [source](main.go) exposes separate entry points so you can compare approaches directly:
-
-- `solveRecursive` runs the uncached recurrence on small inputs.
-- `solveMemo` runs that recurrence with a cache local to one call. A comma-ok lookup distinguishes zero/false answers from missing states.
-- `solveTabulated` fills the dependencies explicitly without recursion.
-- `solveOptimized` applies the storage reduction or proven alternative described below.
-
-The recursive and memoized entry points share the same recurrence helper with a `cached` flag. When false, the map stays nil and no writes occur; when true, answers are saved. Sharing the recurrence makes the effect of caching visible without duplicating the algorithm. Recursion is a learning baseline and can be too slow or too deep for large inputs.
-
-## Dry run
+```go
+solveRecursive("bbbab") // 4
+```
 
 | Interval of "bbbab" | Choice | Length |
 | --- | --- | --- |
@@ -33,24 +26,193 @@ The recursive and memoized entry points share the same recurrence helper with a 
 | "bba" | Skip a, retain bb | 2 |
 | "bbbab" | Equal outer b values around bba | 2+2=4 |
 
-## Complexity by implementation
+Use the [execution trace](TRACE.md) to follow this module’s actual demo input through each version. The table above explains the central recurrence.
 
-| Entry point | Time | Additional storage, including recursion |
-| --- | --- | --- |
-| `solveRecursive` | O(2^n) | O(n) stack |
-| `solveMemo` | O(n^2) | O(n^2) |
-| `solveTabulated` | O(n^2) | O(n^2) |
-| `solveOptimized` | O(n^2) | O(n) |
+## 1. Simple recursion
 
-Where not defined otherwise, n is input length; m and n are the two string/grid dimensions, r is the number of triangle rows, and k is the number of choices/items. Bounds are worst-case unless stated. Returned output is listed explicitly where it dominates storage; input storage is excluded. Map operations assume expected constant time, with string hashing called out when it matters.
+Start with the base case, then write the choices from the state table. Do not add a cache yet. Follow a single branch to its base case before tracing the other branches.
 
-## Optimization, edge cases and Go details
+[Open 01-recursion.go](01-recursion.go) · [Trace this version](TRACE.md#recursive)
+
+```go
+package main
+
+func solveRecursive(s string) int {
+	return recurse(s, 0, len(s)-1)
+}
+
+func recurse(s string, left, right int) int {
+	if left > right {
+		return 0
+	}
+	if left == right {
+		return 1
+	}
+	answer := 0
+	if s[left] == s[right] {
+		answer = 2 + recurse(s, left+1, right-1)
+	} else {
+		answer = maxInt(recurse(s, left+1, right), recurse(s, left, right-1))
+	}
+	return answer
+}
+```
+
+**Time:** O(2^n). **Space:** O(n) stack.
+
+## 2. Add memoization
+
+Keep the same recursive choices. Before solving a state, check its saved answer; after solving it, store the result. The memo starts at `-1`; valid stored answers here are nonnegative, so zero remains a valid cached answer.
+
+[Open 02-memoization.go](02-memoization.go) · [Trace this version](TRACE.md#memo)
+
+```go
+package main
+
+func solveMemo(s string) int {
+	memo := make([][]int, len(s))
+	for row := range memo {
+		memo[row] = make([]int, len(s))
+		for col := range memo[row] {
+			memo[row][col] = -1
+		}
+	}
+	return memoHelper(s, 0, len(s)-1, memo)
+}
+
+func memoHelper(s string, left, right int, memo [][]int) int {
+	if left > right {
+		return 0
+	}
+	if left == right {
+		return 1
+	}
+	if memo[left][right] != -1 {
+		return memo[left][right]
+	}
+	answer := 0
+	if s[left] == s[right] {
+		answer = 2 + memoHelper(s, left+1, right-1, memo)
+	} else {
+		answer = maxInt(memoHelper(s, left+1, right, memo), memoHelper(s, left, right-1, memo))
+	}
+	memo[left][right] = answer
+	return answer
+}
+```
+
+**Time:** O(n^2). **Space:** O(n^2).
+
+## 3. Build a table
+
+Move the left boundary backward and the right boundary forward so inner intervals are ready. Replace recursive calls with already-filled entries.
+
+[Open 03-tabulation.go](03-tabulation.go) · [Trace this version](TRACE.md#tabulated)
+
+```go
+package main
+
+func solveTabulated(s string) int {
+	n := len(s)
+	if n == 0 {
+		return 0
+	}
+	dp := make([][]int, n)
+	for index := range dp {
+		dp[index] = make([]int, n)
+	}
+	for left := n - 1; left >= 0; left-- {
+		dp[left][left] = 1
+		for right := left + 1; right < n; right++ {
+			if s[left] == s[right] {
+				dp[left][right] = 2
+				if left+1 < right {
+					dp[left][right] += dp[left+1][right-1]
+				}
+			} else {
+				dp[left][right] = maxInt(dp[left+1][right], dp[left][right-1])
+			}
+		}
+	}
+	return dp[0][n-1]
+}
+```
+
+**Time:** O(n^2). **Space:** O(n^2).
+
+## 4. Reduce space or use a simpler alternative
 
 Move the left boundary backward and right boundary forward. Save the old dp[r] for the next diagonal; dp[r-1] has already become the current-row value. This returns length only, not the chosen subsequence.
 
-The [table-driven tests](main_test.go) run every included approach against expected answers and check that inputs are unchanged. They cover the representative and boundary cases listed in the test fixtures. Extra tests, where present, target an algorithm-specific invariant or a larger case without invoking the expensive recursive baseline.
+[Open 04-optimized.go](04-optimized.go) · [Trace this version](TRACE.md#optimized)
 
-## Run and experiment
+```go
+package main
+
+func solveOptimized(s string) int {
+	n := len(s)
+	if n == 0 {
+		return 0
+	}
+	dp := make([]int, n)
+	for left := n - 1; left >= 0; left-- {
+		diagonal := 0
+		dp[left] = 1
+		for right := left + 1; right < n; right++ {
+			below := dp[right]
+			if s[left] == s[right] {
+				dp[right] = 2 + diagonal
+			} else {
+				dp[right] = maxInt(dp[right], dp[right-1])
+			}
+			diagonal = below
+		}
+	}
+	return dp[n-1]
+}
+```
+
+**Time:** O(n^2). **Space:** O(n).
+
+## Small helpers used above
+
+These are plain helpers for comparison or problem-specific preparation. Recursive and memoized versions have their own recurrence functions.
+
+[helpers.go](helpers.go)
+
+```go
+package main
+
+func maxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
+}
+```
+
+## Why the recurrence works
+
+best(l,r) is the longest palindromic subsequence within an inclusive interval. Equal endpoints can surround an optimal interior subsequence, adding two. If they differ, a palindrome must omit at least one endpoint; take the better omission. Empty intervals have length zero and singletons length one. Unlike substring DP, mismatched endpoints do not invalidate the whole interval because positions may be skipped.
+
+## Compare the versions
+
+| Version | Time | Space, including recursion |
+| --- | --- | --- |
+| Recursive | O(2^n) | O(n) stack |
+| Memo | O(n^2) | O(n^2) |
+| Tabulated | O(n^2) | O(n^2) |
+| Optimized | O(n^2) | O(n) |
+
+Unless stated otherwise, n is input length; m/n are the two string or grid dimensions. Other symbols are defined in the problem-specific notes below. Space excludes input; output is called out when it dominates. Big-integer bounds count arithmetic operations/cells; their bit length adds cost.
+
+## Edge cases and implementation notes
+
+Move the left boundary backward and right boundary forward. Save the old dp[r] for the next diagonal; dp[r-1] has already become the current-row value. This returns length only, not the chosen subsequence.
+
+Use inputs within the [official statement](https://leetcode.com/problems/longest-palindromic-subsequence/) unless an extension is described here. All versions preserve input. String indexing uses bytes for the stated ASCII constraints. The small recursive demo is for learning; check its complexity before trying large inputs.
+
+## Run, trace, then rewrite
 
 From this `solution/` directory:
 
@@ -60,14 +222,8 @@ go test ./...
 go vet ./...
 ```
 
-`main` prints each included variant’s result for the same small example. For all 56 modules, run `bash verify.sh` from the [DP track directory](../../README.md). Only the standard library is used; there are no third-party dependencies.
+Use `go run .` to include the numbered source files and helpers. Read the [trace](TRACE.md), cover the code, and rebuild each version yourself. When adapting to LeetCode, rename the chosen `solve...` entry point to the required signature and include its helper functions/imports. Do not paste multiple `package main` lines into one file.
 
-## Interview follow-ups
+The [tests](main_test.go) compare every version with expected answers and check input preservation. `bash verify.sh` from the [DP directory](../../README.md) verifies all 56 modules. Go 1.20 or later is supported; only standard-library packages are used.
 
-- What does skipping either endpoint do to the interval?
-- Explain why each base case has its chosen value rather than the default zero value.
-- Point to the exact code that enforces evaluation order or prevents invalid choices.
-- Change one input constraint and explain which part of the state or numeric representation must change.
-- Rebuild the solution without opening this page, then record the attempt in [NOTES.md](../../NOTES.md).
-
-Reference code is available for comparison; it does not mark the exercise mastered.
+**Explain aloud:** What does skipping either endpoint do to the interval? Then state the base case, dependency order, and time/space cost. Record your own attempt in [NOTES.md](../../NOTES.md).

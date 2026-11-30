@@ -23,11 +23,11 @@ Ones and Zeroes has two capacities; both descend for each item. Word Break is pr
 
 | Exercise | Problem | Difficulty | Worked solution |
 | --- | --- | --- | --- |
-| Q24 | [322. Coin Change](../24-coin-change/README.md) | Medium | [Explanation](../24-coin-change/solution/README.md) · [Code](../24-coin-change/solution/main.go) |
-| Q25 | [518. Coin Change II](../25-coin-change-ii/README.md) | Medium | [Explanation](../25-coin-change-ii/solution/README.md) · [Code](../25-coin-change-ii/solution/main.go) |
-| Q26 | [416. Partition Equal Subset Sum](../26-partition-equal-subset-sum/README.md) | Medium | [Explanation](../26-partition-equal-subset-sum/solution/README.md) · [Code](../26-partition-equal-subset-sum/solution/main.go) |
-| Q27 | [494. Target Sum](../27-target-sum/README.md) | Medium | [Explanation](../27-target-sum/solution/README.md) · [Code](../27-target-sum/solution/main.go) |
-| Q28 | [377. Combination Sum IV](../28-combination-sum-iv/README.md) | Medium | [Explanation](../28-combination-sum-iv/solution/README.md) · [Code](../28-combination-sum-iv/solution/main.go) |
-| Q29 | [474. Ones and Zeroes](../29-ones-and-zeroes/README.md) | Medium | [Explanation](../29-ones-and-zeroes/solution/README.md) · [Code](../29-ones-and-zeroes/solution/main.go) |
-| Q30 | [1049. Last Stone Weight II](../30-last-stone-weight-ii/README.md) | Medium | [Explanation](../30-last-stone-weight-ii/solution/README.md) · [Code](../30-last-stone-weight-ii/solution/main.go) |
-| Q31 | [139. Word Break](../31-word-break/README.md) | Medium | [Explanation](../31-word-break/solution/README.md) · [Code](../31-word-break/solution/main.go) |
+| Q24 | [322. Coin Change](../24-coin-change/README.md) | Medium | [Explanation](../24-coin-change/solution/README.md) · [Code](../24-coin-change/solution/01-recursion.go) |
+| Q25 | [518. Coin Change II](../25-coin-change-ii/README.md) | Medium | [Explanation](../25-coin-change-ii/solution/README.md) · [Code](../25-coin-change-ii/solution/01-recursion.go) |
+| Q26 | [416. Partition Equal Subset Sum](../26-partition-equal-subset-sum/README.md) | Medium | [Explanation](../26-partition-equal-subset-sum/solution/README.md) · [Code](../26-partition-equal-subset-sum/solution/01-recursion.go) |
+| Q27 | [494. Target Sum](../27-target-sum/README.md) | Medium | [Explanation](../27-target-sum/solution/README.md) · [Code](../27-target-sum/solution/01-recursion.go) |
+| Q28 | [377. Combination Sum IV](../28-combination-sum-iv/README.md) | Medium | [Explanation](../28-combination-sum-iv/solution/README.md) · [Code](../28-combination-sum-iv/solution/01-recursion.go) |
+| Q29 | [474. Ones and Zeroes](../29-ones-and-zeroes/README.md) | Medium | [Explanation](../29-ones-and-zeroes/solution/README.md) · [Code](../29-ones-and-zeroes/solution/01-recursion.go) |
+| Q30 | [1049. Last Stone Weight II](../30-last-stone-weight-ii/README.md) | Medium | [Explanation](../30-last-stone-weight-ii/solution/README.md) · [Code](../30-last-stone-weight-ii/solution/01-recursion.go) |
+| Q31 | [139. Word Break](../31-word-break/README.md) | Medium | [Explanation](../31-word-break/solution/README.md) · [Code](../31-word-break/solution/01-recursion.go) |

@@ -1,31 +1,24 @@
-# Q53. 329. Longest Increasing Path in a Matrix — worked solution
+# Q53. 329. Longest Increasing Path in a Matrix — simple progression
 
-[Question](../README.md) · [DP index](../../README.md) · [All solutions](../../SOLUTIONS.md) · [Go source](main.go) · [Tests](main_test.go) · [Revision notes](../../NOTES.md)
-
-## Problem and input contract
+[Question](../README.md) · [All solutions](../../SOLUTIONS.md) · [Step-by-step trace](TRACE.md) · [Tests](main_test.go)
 
 Find the longest strictly increasing path using four-neighbor moves; measure length in cells.
 
-[Official statement and constraints](https://leetcode.com/problems/longest-increasing-path-in-a-matrix/). The reference API uses `(matrix [][]int) → int`. Unless an extension is explicitly described below, use inputs within the statement’s constraints. All variants preserve their input.
+Read and write one version at a time: **recursion → memoization → tabulation → optimization**. The numbered files are separate implementations. `main.go` only runs the same example through them.
 
-## State, recurrence and correctness
+## Understand the state first
 
-Each cell is a vertex with edges to strictly larger four-neighbors. Strict increase makes a directed cycle impossible. best(r,c) is one plus the longest path from any larger neighbor, defaulting to one. Memoization evaluates each cell once; no path-specific visited set is needed. Tabulation sorts cells from larger to smaller so dependencies are ready. The optimized iterative alternative removes local maxima in topological layers: a smaller cell becomes ready only after every larger successor is removed, so its layer is one more than the maximum successor layer.
+| State | Meaning |
+| --- | --- |
+| What to remember | best(row,col): increasing path length starting here |
+| Choice / recurrence | 1+max(path from a strictly larger neighbor) |
+| Base case | A cell with no larger neighbor has length 1 |
 
-**Recurrence to connect with the exercise:** best[r][c]=1+max(best[larger neighbor]), or 1 with no larger neighbor; memoize once per cell. A topological-layer solution is iterative.
+## Small example
 
-## From recursion to tabulation
-
-The [source](main.go) exposes separate entry points so you can compare approaches directly:
-
-- `solveRecursive` runs the uncached recurrence on small inputs.
-- `solveMemo` runs that recurrence with a cache local to one call. A comma-ok lookup distinguishes zero/false answers from missing states.
-- `solveTabulated` fills the dependencies explicitly without recursion.
-- `solveOptimized` applies the storage reduction or proven alternative described below.
-
-The recursive and memoized entry points share the same recurrence helper with a `cached` flag. When false, the map stays nil and no writes occur; when true, answers are saved. Sharing the recurrence makes the effect of caching visible without duplicating the algorithm. Recursion is a learning baseline and can be too slow or too deep for large inputs.
-
-## Dry run
+```go
+solveRecursive([][]int{{1,2},{4,3}}) // 4
+```
 
 | Matrix [[1,2],[4,3]] value | Larger neighbor used | Path length |
 | --- | --- | --- |
@@ -34,24 +27,225 @@ The recursive and memoized entry points share the same recurrence helper with a 
 | 2 | 3 | 3 |
 | 1 | 2 | 4 |
 
-## Complexity by implementation
+Use the [execution trace](TRACE.md) to follow this module’s actual demo input through each version. The table above explains the central recurrence.
 
-| Entry point | Time | Additional storage, including recursion |
-| --- | --- | --- |
-| `solveRecursive` | O(V*4^V) upper bound | O(V) stack |
-| `solveMemo` | O(V) | O(V) cache + stack |
-| `solveTabulated` | O(V log V) | O(V) |
-| `solveOptimized` | O(V) | O(V) degree + queue |
+## 1. Simple recursion
 
-Where not defined otherwise, n is input length; m and n are the two string/grid dimensions, r is the number of triangle rows, and k is the number of choices/items. Bounds are worst-case unless stated. Returned output is listed explicitly where it dominates storage; input storage is excluded. Map operations assume expected constant time, with string hashing called out when it matters.
+Start with the base case, then write the choices from the state table. Do not add a cache yet. Follow a single branch to its base case before tracing the other branches.
 
-## Optimization, edge cases and Go details
+[Open 01-recursion.go](01-recursion.go) · [Trace this version](TRACE.md#recursive)
+
+```go
+package main
+
+func solveRecursive(matrix [][]int) int {
+	rows, cols := len(matrix), len(matrix[0])
+	answer := 0
+	for row := 0; row < rows; row++ {
+		for col := 0; col < cols; col++ {
+			answer = maxInt(answer, recurse(matrix, rows, cols, row, col))
+		}
+	}
+	return answer
+}
+
+func recurse(matrix [][]int, rows, cols int, row, col int) int {
+	best := 1
+	for _, d := range directions {
+		nr, nc := row+d[0], col+d[1]
+		if inside(nr, nc, rows, cols) && matrix[nr][nc] > matrix[row][col] {
+			best = maxInt(best, 1+recurse(matrix, rows, cols, nr, nc))
+		}
+	}
+	return best
+}
+```
+
+**Time:** O(V*4^V) upper bound. **Space:** O(V) stack.
+
+## 2. Add memoization
+
+Keep the same recursive choices. Before solving a state, check its saved answer; after solving it, store the result. The memo starts at `-1`; valid stored answers here are nonnegative, so zero remains a valid cached answer.
+
+[Open 02-memoization.go](02-memoization.go) · [Trace this version](TRACE.md#memo)
+
+```go
+package main
+
+func solveMemo(matrix [][]int) int {
+	rows, cols := len(matrix), len(matrix[0])
+	memo := make([][]int, rows)
+	for row := range memo {
+		memo[row] = make([]int, cols)
+		for col := range memo[row] {
+			memo[row][col] = -1
+		}
+	}
+	answer := 0
+	for row := 0; row < rows; row++ {
+		for col := 0; col < cols; col++ {
+			answer = maxInt(answer, memoHelper(matrix, rows, cols, row, col, memo))
+		}
+	}
+	return answer
+}
+
+func memoHelper(matrix [][]int, rows, cols int, row, col int, memo [][]int) int {
+	if memo[row][col] != -1 {
+		return memo[row][col]
+	}
+	best := 1
+	for _, d := range directions {
+		nr, nc := row+d[0], col+d[1]
+		if inside(nr, nc, rows, cols) && matrix[nr][nc] > matrix[row][col] {
+			best = maxInt(best, 1+memoHelper(matrix, rows, cols, nr, nc, memo))
+		}
+	}
+	memo[row][col] = best
+	return best
+}
+```
+
+**Time:** O(V). **Space:** O(V) cache + stack.
+
+## 3. Build a table
+
+Sort cells from larger to smaller before filling the table. Strict increase prevents cycles. Replace recursive calls with already-filled entries.
+
+[Open 03-tabulation.go](03-tabulation.go) · [Trace this version](TRACE.md#tabulated)
+
+```go
+package main
+
+import "sort"
+
+func solveTabulated(matrix [][]int) int {
+	rows, cols := len(matrix), len(matrix[0])
+	cells := make([]cell, 0, rows*cols)
+	dp := make([][]int, rows)
+	for row := 0; row < rows; row++ {
+		dp[row] = make([]int, cols)
+		for col := 0; col < cols; col++ {
+			cells = append(cells, cell{row, col})
+		}
+	}
+	sort.Slice(cells, func(index, otherIndex int) bool {
+		a, b := cells[index], cells[otherIndex]
+		return matrix[a.row][a.col] > matrix[b.row][b.col]
+	})
+	answer := 0
+	for _, value := range cells {
+		dp[value.row][value.col] = 1
+		for _, d := range directions {
+			nr, nc := value.row+d[0], value.col+d[1]
+			if inside(nr, nc, rows, cols) && matrix[nr][nc] > matrix[value.row][value.col] {
+				dp[value.row][value.col] = maxInt(dp[value.row][value.col], 1+dp[nr][nc])
+			}
+		}
+		answer = maxInt(answer, dp[value.row][value.col])
+	}
+	return answer
+}
+```
+
+**Time:** O(V log V). **Space:** O(V).
+
+## 4. Reduce space or use a simpler alternative
 
 V=m*n. Topological layers remove sorting and recursion but do not reduce asymptotic memory below O(V). A cached path length can be reused by many starting cells; a global visited flag that merely skips repeated cells would lose answers.
 
-The [table-driven tests](main_test.go) run every included approach against expected answers and check that inputs are unchanged. They cover the representative and boundary cases listed in the test fixtures. Extra tests, where present, target an algorithm-specific invariant or a larger case without invoking the expensive recursive baseline.
+[Open 04-optimized.go](04-optimized.go) · [Trace this version](TRACE.md#optimized)
 
-## Run and experiment
+```go
+package main
+
+func solveOptimized(matrix [][]int) int {
+	rows, cols := len(matrix), len(matrix[0])
+	degree := make([][]int, rows)
+	queue := make([]cell, 0, rows*cols)
+	for row := 0; row < rows; row++ {
+		degree[row] = make([]int, cols)
+		for col := 0; col < cols; col++ {
+			for _, d := range directions {
+				nr, nc := row+d[0], col+d[1]
+				if inside(nr, nc, rows, cols) && matrix[nr][nc] > matrix[row][col] {
+					degree[row][col]++
+				}
+			}
+			if degree[row][col] == 0 {
+				queue = append(queue, cell{row, col})
+			}
+		}
+	}
+	head, layers := 0, 0
+	for head < len(queue) {
+		end := len(queue)
+		layers++
+		for head < end {
+			value := queue[head]
+			head++
+			for _, d := range directions {
+				nr, nc := value.row+d[0], value.col+d[1]
+				if inside(nr, nc, rows, cols) && matrix[nr][nc] < matrix[value.row][value.col] {
+					degree[nr][nc]--
+					if degree[nr][nc] == 0 {
+						queue = append(queue, cell{nr, nc})
+					}
+				}
+			}
+		}
+	}
+	return layers
+}
+```
+
+**Time:** O(V). **Space:** O(V) degree + queue.
+
+## Small helpers used above
+
+These are plain helpers for comparison or problem-specific preparation. Recursive and memoized versions have their own recurrence functions.
+
+[helpers.go](helpers.go)
+
+```go
+package main
+
+var directions = [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}
+
+type cell struct{ row, col int }
+
+func inside(row, col, rows, cols int) bool { return row >= 0 && row < rows && col >= 0 && col < cols }
+
+func maxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
+}
+```
+
+## Why the recurrence works
+
+Each cell is a vertex with edges to strictly larger four-neighbors. Strict increase makes a directed cycle impossible. best(r,c) is one plus the longest path from any larger neighbor, defaulting to one. Memoization evaluates each cell once; no path-specific visited set is needed. Tabulation sorts cells from larger to smaller so dependencies are ready. The optimized iterative alternative removes local maxima in topological layers: a smaller cell becomes ready only after every larger successor is removed, so its layer is one more than the maximum successor layer.
+
+## Compare the versions
+
+| Version | Time | Space, including recursion |
+| --- | --- | --- |
+| Recursive | O(V*4^V) upper bound | O(V) stack |
+| Memo | O(V) | O(V) cache + stack |
+| Tabulated | O(V log V) | O(V) |
+| Optimized | O(V) | O(V) degree + queue |
+
+Unless stated otherwise, n is input length; m/n are the two string or grid dimensions. Other symbols are defined in the problem-specific notes below. Space excludes input; output is called out when it dominates. Big-integer bounds count arithmetic operations/cells; their bit length adds cost.
+
+## Edge cases and implementation notes
+
+V=m*n. Topological layers remove sorting and recursion but do not reduce asymptotic memory below O(V). A cached path length can be reused by many starting cells; a global visited flag that merely skips repeated cells would lose answers.
+
+Use inputs within the [official statement](https://leetcode.com/problems/longest-increasing-path-in-a-matrix/) unless an extension is described here. All versions preserve input. String indexing uses bytes for the stated ASCII constraints. The small recursive demo is for learning; check its complexity before trying large inputs.
+
+## Run, trace, then rewrite
 
 From this `solution/` directory:
 
@@ -61,14 +255,8 @@ go test ./...
 go vet ./...
 ```
 
-`main` prints each included variant’s result for the same small example. For all 56 modules, run `bash verify.sh` from the [DP track directory](../../README.md). Only the standard library is used; there are no third-party dependencies.
+Use `go run .` to include the numbered source files and helpers. Read the [trace](TRACE.md), cover the code, and rebuild each version yourself. When adapting to LeetCode, rename the chosen `solve...` entry point to the required signature and include its helper functions/imports. Do not paste multiple `package main` lines into one file.
 
-## Interview follow-ups
+The [tests](main_test.go) compare every version with expected answers and check input preservation. `bash verify.sh` from the [DP directory](../../README.md) verifies all 56 modules. Go 1.20 or later is supported; only standard-library packages are used.
 
-- Why can a strictly increasing path never cycle?
-- Explain why each base case has its chosen value rather than the default zero value.
-- Point to the exact code that enforces evaluation order or prevents invalid choices.
-- Change one input constraint and explain which part of the state or numeric representation must change.
-- Rebuild the solution without opening this page, then record the attempt in [NOTES.md](../../NOTES.md).
-
-Reference code is available for comparison; it does not mark the exercise mastered.
+**Explain aloud:** Why can a strictly increasing path never cycle? Then state the base case, dependency order, and time/space cost. Record your own attempt in [NOTES.md](../../NOTES.md).

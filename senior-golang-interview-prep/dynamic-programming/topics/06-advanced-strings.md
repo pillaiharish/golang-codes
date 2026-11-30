@@ -23,8 +23,8 @@ Regex Matching and Wildcard Matching have different grammars. Regex `*` repeats 
 
 | Exercise | Problem | Difficulty | Worked solution |
 | --- | --- | --- | --- |
-| Q41 | [72. Edit Distance](../41-edit-distance/README.md) | Medium | [Explanation](../41-edit-distance/solution/README.md) · [Code](../41-edit-distance/solution/main.go) |
-| Q42 | [115. Distinct Subsequences](../42-distinct-subsequences/README.md) | Hard | [Explanation](../42-distinct-subsequences/solution/README.md) · [Code](../42-distinct-subsequences/solution/main.go) |
-| Q43 | [97. Interleaving String](../43-interleaving-string/README.md) | Medium | [Explanation](../43-interleaving-string/solution/README.md) · [Code](../43-interleaving-string/solution/main.go) |
-| Q44 | [10. Regular Expression Matching](../44-regular-expression-matching/README.md) | Hard | [Explanation](../44-regular-expression-matching/solution/README.md) · [Code](../44-regular-expression-matching/solution/main.go) |
-| Q45 | [44. Wildcard Matching](../45-wildcard-matching/README.md) | Hard | [Explanation](../45-wildcard-matching/solution/README.md) · [Code](../45-wildcard-matching/solution/main.go) |
+| Q41 | [72. Edit Distance](../41-edit-distance/README.md) | Medium | [Explanation](../41-edit-distance/solution/README.md) · [Code](../41-edit-distance/solution/01-recursion.go) |
+| Q42 | [115. Distinct Subsequences](../42-distinct-subsequences/README.md) | Hard | [Explanation](../42-distinct-subsequences/solution/README.md) · [Code](../42-distinct-subsequences/solution/01-recursion.go) |
+| Q43 | [97. Interleaving String](../43-interleaving-string/README.md) | Medium | [Explanation](../43-interleaving-string/solution/README.md) · [Code](../43-interleaving-string/solution/01-recursion.go) |
+| Q44 | [10. Regular Expression Matching](../44-regular-expression-matching/README.md) | Hard | [Explanation](../44-regular-expression-matching/solution/README.md) · [Code](../44-regular-expression-matching/solution/01-recursion.go) |
+| Q45 | [44. Wildcard Matching](../45-wildcard-matching/README.md) | Hard | [Explanation](../45-wildcard-matching/solution/README.md) · [Code](../45-wildcard-matching/solution/01-recursion.go) |

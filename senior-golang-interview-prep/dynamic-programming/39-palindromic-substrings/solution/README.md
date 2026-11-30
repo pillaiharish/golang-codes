@@ -1,31 +1,24 @@
-# Q39. 647. Palindromic Substrings — worked solution
+# Q39. 647. Palindromic Substrings — simple progression
 
-[Question](../README.md) · [DP index](../../README.md) · [All solutions](../../SOLUTIONS.md) · [Go source](main.go) · [Tests](main_test.go) · [Revision notes](../../NOTES.md)
-
-## Problem and input contract
+[Question](../README.md) · [All solutions](../../SOLUTIONS.md) · [Step-by-step trace](TRACE.md) · [Tests](main_test.go)
 
 Count palindromic substring occurrences, including overlapping ones.
 
-[Official statement and constraints](https://leetcode.com/problems/palindromic-substrings/). The reference API uses `(s string) → int`. Unless an extension is explicitly described below, use inputs within the statement’s constraints. All variants preserve their input.
+Read and write one version at a time: **recursion → memoization → tabulation → optimization**. The numbered files are separate implementations. `main.go` only runs the same example through them.
 
-## State, recurrence and correctness
+## Understand the state first
 
-Use the same equal-endpoints/interior predicate as longest palindromic substring, but count every valid interval. Occurrences at different positions are distinct even when their text is identical. Every palindrome has a unique center and radius, so incrementing on each successful odd/even center expansion counts each occurrence exactly once.
+| State | Meaning |
+| --- | --- |
+| What to remember | palindrome(left,right): is this inclusive interval a palindrome? |
+| Choice / recurrence | Matching endpoints and a palindromic interior |
+| Base case | Empty or one-character interiors are palindromes |
 
-**Recurrence to connect with the exercise:** Count every true interval in a palindrome table, or expand around all odd and even centers.
+## Small example
 
-## From recursion to tabulation
-
-The [source](main.go) exposes separate entry points so you can compare approaches directly:
-
-- `solveRecursive` runs the uncached recurrence on small inputs.
-- `solveMemo` runs that recurrence with a cache local to one call. A comma-ok lookup distinguishes zero/false answers from missing states.
-- `solveTabulated` fills the dependencies explicitly without recursion.
-- `solveOptimized` applies the storage reduction or proven alternative described below.
-
-The recursive and memoized entry points share the same recurrence helper with a `cached` flag. When false, the map stays nil and no writes occur; when true, answers are saved. Sharing the recurrence makes the effect of caching visible without duplicating the algorithm. Recursion is a learning baseline and can be too slow or too deep for large inputs.
-
-## Dry run
+```go
+solveRecursive("aaa") // 6
+```
 
 | Length in "aaa" | Palindromic occurrences | Count |
 | --- | --- | --- |
@@ -34,24 +27,159 @@ The recursive and memoized entry points share the same recurrence helper with a 
 | 3 | Interval [0,2] | 1 |
 | Total | All intervals | 6 |
 
-## Complexity by implementation
+Use the [execution trace](TRACE.md) to follow this module’s actual demo input through each version. The table above explains the central recurrence.
 
-| Entry point | Time | Additional storage, including recursion |
-| --- | --- | --- |
-| `solveRecursive` | O(n^3) | O(n) stack |
-| `solveMemo` | O(n^2) | O(n^2) cache + O(n) stack |
-| `solveTabulated` | O(n^2) | O(n^2) |
-| `solveOptimized` | O(n^2) | O(1) auxiliary |
+## 1. Simple recursion
 
-Where not defined otherwise, n is input length; m and n are the two string/grid dimensions, r is the number of triangle rows, and k is the number of choices/items. Bounds are worst-case unless stated. Returned output is listed explicitly where it dominates storage; input storage is excluded. Map operations assume expected constant time, with string hashing called out when it matters.
+Start with the base case, then write the choices from the state table. Do not add a cache yet. Follow a single branch to its base case before tracing the other branches.
 
-## Optimization, edge cases and Go details
+[Open 01-recursion.go](01-recursion.go) · [Trace this version](TRACE.md#recursive)
+
+```go
+package main
+
+func solveRecursive(s string) int {
+	count := 0
+	for left := 0; left < len(s); left++ {
+		for right := left; right < len(s); right++ {
+			if recurse(s, left, right) {
+				count++
+			}
+		}
+	}
+	return count
+}
+
+func recurse(s string, left, right int) bool {
+	if left >= right {
+		return true
+	}
+	answer := s[left] == s[right] && recurse(s, left+1, right-1)
+	return answer
+}
+```
+
+**Time:** O(n^3). **Space:** O(n) stack.
+
+## 2. Add memoization
+
+Keep the same recursive choices. Before solving a state, check its saved answer; after solving it, store the result. The map’s comma-ok lookup checks whether a state was stored, so cached zero or false answers are reused too.
+
+[Open 02-memoization.go](02-memoization.go) · [Trace this version](TRACE.md#memo)
+
+```go
+package main
+
+func solveMemo(s string) int {
+	memo := make(map[[2]int]bool)
+	count := 0
+	for left := 0; left < len(s); left++ {
+		for right := left; right < len(s); right++ {
+			if memoHelper(s, left, right, memo) {
+				count++
+			}
+		}
+	}
+	return count
+}
+
+func memoHelper(s string, left, right int, memo map[[2]int]bool) bool {
+	if left >= right {
+		return true
+	}
+	key := [2]int{left, right}
+	if answer, ok := memo[key]; ok {
+		return answer
+	}
+	answer := s[left] == s[right] && memoHelper(s, left+1, right-1, memo)
+	memo[key] = answer
+	return answer
+}
+```
+
+**Time:** O(n^2). **Space:** O(n^2) cache + O(n) stack.
+
+## 3. Build a table
+
+Fill shorter lengths first and count every valid nonempty interval. Replace recursive calls with already-filled entries.
+
+[Open 03-tabulation.go](03-tabulation.go) · [Trace this version](TRACE.md#tabulated)
+
+```go
+package main
+
+func solveTabulated(s string) int {
+	n := len(s)
+	dp := make([][]bool, n)
+	for index := range dp {
+		dp[index] = make([]bool, n)
+	}
+	count := 0
+	for length := 1; length <= n; length++ {
+		for left := 0; left+length <= n; left++ {
+			right := left + length - 1
+			dp[left][right] = s[left] == s[right] && (length <= 2 || dp[left+1][right-1])
+			if dp[left][right] {
+				count++
+			}
+		}
+	}
+	return count
+}
+```
+
+**Time:** O(n^2). **Space:** O(n^2).
+
+## 4. Reduce space or use a simpler alternative
 
 Expansion removes the DP table entirely. Both odd and even centers are required. These implementations use ASCII byte positions; convert to runes consistently for code-point semantics. The empty string is supported as an extension.
 
-The [table-driven tests](main_test.go) run every included approach against expected answers and check that inputs are unchanged. They cover the representative and boundary cases listed in the test fixtures. Extra tests, where present, target an algorithm-specific invariant or a larger case without invoking the expensive recursive baseline.
+[Open 04-optimized.go](04-optimized.go) · [Trace this version](TRACE.md#optimized)
 
-## Run and experiment
+```go
+package main
+
+func solveOptimized(s string) int {
+	count := 0
+	expand := func(left, right int) {
+		for left >= 0 && right < len(s) && s[left] == s[right] {
+			count++
+			left--
+			right++
+		}
+	}
+	for c := range s {
+		expand(c, c)
+		expand(c, c+1)
+	}
+	return count
+}
+```
+
+**Time:** O(n^2). **Space:** O(1) auxiliary.
+
+## Why the recurrence works
+
+Use the same equal-endpoints/interior predicate as longest palindromic substring, but count every valid interval. Occurrences at different positions are distinct even when their text is identical. Every palindrome has a unique center and radius, so incrementing on each successful odd/even center expansion counts each occurrence exactly once.
+
+## Compare the versions
+
+| Version | Time | Space, including recursion |
+| --- | --- | --- |
+| Recursive | O(n^3) | O(n) stack |
+| Memo | O(n^2) | O(n^2) cache + O(n) stack |
+| Tabulated | O(n^2) | O(n^2) |
+| Optimized | O(n^2) | O(1) auxiliary |
+
+Unless stated otherwise, n is input length; m/n are the two string or grid dimensions. Other symbols are defined in the problem-specific notes below. Space excludes input; output is called out when it dominates. Big-integer bounds count arithmetic operations/cells; their bit length adds cost.
+
+## Edge cases and implementation notes
+
+Expansion removes the DP table entirely. Both odd and even centers are required. These implementations use ASCII byte positions; convert to runes consistently for code-point semantics. The empty string is supported as an extension.
+
+Use inputs within the [official statement](https://leetcode.com/problems/palindromic-substrings/) unless an extension is described here. All versions preserve input. String indexing uses bytes for the stated ASCII constraints. The small recursive demo is for learning; check its complexity before trying large inputs.
+
+## Run, trace, then rewrite
 
 From this `solution/` directory:
 
@@ -61,14 +189,8 @@ go test ./...
 go vet ./...
 ```
 
-`main` prints each included variant’s result for the same small example. For all 56 modules, run `bash verify.sh` from the [DP track directory](../../README.md). Only the standard library is used; there are no third-party dependencies.
+Use `go run .` to include the numbered source files and helpers. Read the [trace](TRACE.md), cover the code, and rebuild each version yourself. When adapting to LeetCode, rename the chosen `solve...` entry point to the required signature and include its helper functions/imports. Do not paste multiple `package main` lines into one file.
 
-## Interview follow-ups
+The [tests](main_test.go) compare every version with expected answers and check input preservation. `bash verify.sh` from the [DP directory](../../README.md) verifies all 56 modules. Go 1.20 or later is supported; only standard-library packages are used.
 
-- Why do identical text values at different positions count separately?
-- Explain why each base case has its chosen value rather than the default zero value.
-- Point to the exact code that enforces evaluation order or prevents invalid choices.
-- Change one input constraint and explain which part of the state or numeric representation must change.
-- Rebuild the solution without opening this page, then record the attempt in [NOTES.md](../../NOTES.md).
-
-Reference code is available for comparison; it does not mark the exercise mastered.
+**Explain aloud:** Why do identical text values at different positions count separately? Then state the base case, dependency order, and time/space cost. Record your own attempt in [NOTES.md](../../NOTES.md).
