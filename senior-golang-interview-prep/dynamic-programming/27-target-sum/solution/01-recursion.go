@@ -1,16 +1,31 @@
 package main
 
 func solveRecursive(nums []int, target int) int {
-	return recurse(nums, target, 0, 0)
-}
-
-func recurse(nums []int, target int, index, total int) int {
-	if index == len(nums) {
-		if total == target {
-			return 1
-		}
+	total := 0
+	for _, x := range nums {
+		total += x
+	}
+	if target > total || target < -total || (total+target)%2 != 0 {
 		return 0
 	}
-	answer := recurse(nums, target, index+1, total+nums[index]) + recurse(nums, target, index+1, total-nums[index])
-	return answer
+	P := (total + target) / 2
+
+	var ways func(i, rem int) int
+	ways = func(i, rem int) int {
+		if i == len(nums) {
+			if rem == 0 {
+				return 1
+			}
+			return 0
+		}
+		if rem < 0 {
+			return 0
+		}
+
+		take := ways(i+1, rem-nums[i])
+		skip := ways(i+1, rem)
+		return take + skip
+	}
+
+	return ways(0, P)
 }

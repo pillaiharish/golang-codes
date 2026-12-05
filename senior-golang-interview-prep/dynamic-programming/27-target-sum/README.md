@@ -10,7 +10,9 @@
 
 Assign a plus or minus to every nonnegative value and count assignments reaching target. Read the official constraints before choosing numeric types or allocating the table.
 
-**Trace by hand:** nums=[0,1], target=1 gives 2.
+**Trace by hand:** `[1,1,1,1,1]`, target `3` gives `5`; `[1,0]`, target `1` gives `2`; `[0,0]`, target `0` gives `4`.
+
+Start with the [five checkpoints](solution/README.md#five-checkpoints-before-coding), compare them with [Partition Equal Subset Sum](../26-partition-equal-subset-sum/solution/README.md), then follow the [zero and counting traces](solution/TRACE.md). Remember: **derive P → take/skip → add counts → process every item → backward sums including zero**.
 
 ## Practice progression
 
@@ -50,10 +52,10 @@ With S=sum(nums), count subsets totaling (S+target)/2 after range/parity checks;
 <details>
 <summary>Reveal the complexity target</summary>
 
-O(n*T) time, O(T) space for transformed target T; signed-sum memoization is another option. This is a target for the named approach, not evidence that an implementation has been completed. Include language-operation costs when relevant.
+O(n*(P+1)) time, O(P+1) space for P=(sum(nums)+target)/2; the +1 includes the valid P=0 case. This is a target for the named approach, not evidence that an implementation has been completed. Include language-operation costs when relevant.
 
 </details>
 
 ## Local practice
 
-After your attempt, open the [worked solution and dry run](solution/README.md), [runnable Go variants](solution/01-recursion.go), and [tests](solution/main_test.go). Follow the [local Go workflow](../PRACTICE-GUIDE.md#local-go-workflow) to run the reference or create a separate attempt. Record your own results with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template).
+After your attempt, open the [worked solution and dry run](solution/README.md), [recursive code](solution/01-recursion.go), [one-row solution](solution/04-optimized.go), and [tests](solution/main_test.go). Follow the [local Go workflow](../PRACTICE-GUIDE.md#local-go-workflow) to run the reference or create a separate attempt. Record your own results with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template).
