@@ -1,20 +1,24 @@
 package main
 
 func solveRecursive(nums []int) bool {
-	target := half(nums)
-	if target < 0 {
+	total := 0
+	for _, x := range nums {
+		total += x
+	}
+	if total%2 != 0 {
 		return false
 	}
-	return recurse(nums, 0, target)
-}
 
-func recurse(nums []int, index, left int) bool {
-	if left == 0 {
-		return true
+	var canMake func(i, rem int) bool
+	canMake = func(i, rem int) bool {
+		if rem == 0 {
+			return true
+		}
+		if rem < 0 || i == len(nums) {
+			return false
+		}
+		return canMake(i+1, rem-nums[i]) || canMake(i+1, rem)
 	}
-	if index == len(nums) {
-		return false
-	}
-	answer := recurse(nums, index+1, left) || (nums[index] <= left && recurse(nums, index+1, left-nums[index]))
-	return answer
+
+	return canMake(0, total/2)
 }

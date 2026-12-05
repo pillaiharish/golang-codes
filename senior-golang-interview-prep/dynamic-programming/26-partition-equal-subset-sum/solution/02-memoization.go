@@ -1,26 +1,32 @@
 package main
 
 func solveMemo(nums []int) bool {
-	target := half(nums)
-	if target < 0 {
+	total := 0
+	for _, x := range nums {
+		total += x
+	}
+	if total%2 != 0 {
 		return false
 	}
-	memo := make(map[[2]int]bool)
-	return memoHelper(nums, 0, target, memo)
-}
 
-func memoHelper(nums []int, index, left int, memo map[[2]int]bool) bool {
-	if left == 0 {
-		return true
+	memo := make(map[[2]int]bool)
+	var canMake func(i, rem int) bool
+	canMake = func(i, rem int) bool {
+		if rem == 0 {
+			return true
+		}
+		if rem < 0 || i == len(nums) {
+			return false
+		}
+
+		key := [2]int{i, rem}
+		if answer, found := memo[key]; found {
+			return answer
+		}
+
+		memo[key] = canMake(i+1, rem-nums[i]) || canMake(i+1, rem)
+		return memo[key]
 	}
-	if index == len(nums) {
-		return false
-	}
-	key := [2]int{index, left}
-	if answer, ok := memo[key]; ok {
-		return answer
-	}
-	answer := memoHelper(nums, index+1, left, memo) || (nums[index] <= left && memoHelper(nums, index+1, left-nums[index], memo))
-	memo[key] = answer
-	return answer
+
+	return canMake(0, total/2)
 }
