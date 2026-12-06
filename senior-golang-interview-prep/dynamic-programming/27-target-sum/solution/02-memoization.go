@@ -1,22 +1,38 @@
 package main
 
 func solveMemo(nums []int, target int) int {
-	memo := make(map[[2]int]int)
-	return memoHelper(nums, target, 0, 0, memo)
-}
-
-func memoHelper(nums []int, target int, index, total int, memo map[[2]int]int) int {
-	if index == len(nums) {
-		if total == target {
-			return 1
-		}
+	total := 0
+	for _, x := range nums {
+		total += x
+	}
+	if target > total || target < -total || (total+target)%2 != 0 {
 		return 0
 	}
-	key := [2]int{index, total}
-	if answer, ok := memo[key]; ok {
-		return answer
+	P := (total + target) / 2
+
+	memo := make(map[[2]int]int)
+	var ways func(i, rem int) int
+	ways = func(i, rem int) int {
+		if i == len(nums) {
+			if rem == 0 {
+				return 1
+			}
+			return 0
+		}
+		if rem < 0 {
+			return 0
+		}
+
+		key := [2]int{i, rem}
+		if answer, found := memo[key]; found {
+			return answer
+		}
+
+		take := ways(i+1, rem-nums[i])
+		skip := ways(i+1, rem)
+		memo[key] = take + skip
+		return memo[key]
 	}
-	answer := memoHelper(nums, target, index+1, total+nums[index], memo) + memoHelper(nums, target, index+1, total-nums[index], memo)
-	memo[key] = answer
-	return answer
+
+	return ways(0, P)
 }

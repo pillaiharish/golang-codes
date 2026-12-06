@@ -10,7 +10,9 @@
 
 Decide whether all positive numbers can be split into two subsets with equal sum. Read the official constraints before choosing numeric types or allocating the table.
 
-**Trace by hand:** nums=[1,2,3] gives true; [1,2,4] gives false.
+**Trace by hand:** `[1,5,11,5]` has total 22, target 11, and returns true. `[1,2,3,5]` has odd total and returns false. `[1,2,5]` has even total but cannot form target 4.
+
+Start with the [five checkpoints and simple code](solution/README.md#five-checkpoints-before-coding), then follow the [full variable trace](solution/TRACE.md#optimized). Remember: **half the total → take/skip → backward sums for one-use items**.
 
 ## Practice progression
 
@@ -56,4 +58,4 @@ O(n*T) time, O(T) space for T=sum(nums)/2. This is a target for the named approa
 
 ## Local practice
 
-After your attempt, open the [worked solution and dry run](solution/README.md), [runnable Go variants](solution/01-recursion.go), and [tests](solution/main_test.go). Follow the [local Go workflow](../PRACTICE-GUIDE.md#local-go-workflow) to run the reference or create a separate attempt. Record your own results with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template).
+After your attempt, open the [worked solution and dry run](solution/README.md), [recursive code](solution/01-recursion.go), [one-row solution](solution/04-optimized.go), and [tests](solution/main_test.go). Follow the [local Go workflow](../PRACTICE-GUIDE.md#local-go-workflow) to run the reference or create a separate attempt. Record your own results with the [problem note template](../PRACTICE-GUIDE.md#problem-note-template).
